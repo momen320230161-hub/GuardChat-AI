@@ -7,7 +7,7 @@
 \begin{document}
 \maketitle
 \section*{Abstract}
-GuardChat AI evaluates whether causal conversation graphs improve identity-directed abuse detection on the Contextual Abuse Dataset (CAD). Matched comparisons use a sparse logistic baseline, two DistilBERT classifiers, GraphSAGE and a relational graph convolutional network. The complete full-42 comparison evaluated 5,221 shared held-out messages. DistilBERT + GraphSAGE obtained the highest observed macro F1 (0.681). A local moderation workspace exposes model scores, contextual evidence and human-review decisions.
+GuardChat AI evaluates whether causal conversation graphs improve identity-directed abuse detection on the Contextual Abuse Dataset (CAD). Matched comparisons use a sparse logistic baseline, two DistilBERT classifiers, GraphSAGE and a relational graph convolutional network. The complete full-42 comparison evaluated 5,221 shared held-out messages. DistilBERT + GraphSAGE obtained the highest observed macro F1 (0.681). On the same targets, a separate ModernBERT-base run scored 0.683 macro F1 with text alone and 0.673 with GAT; paired intervals include zero and do not establish a clear GAT benefit. A local moderation workspace exposes model scores, contextual evidence and human-review decisions.
 
 \section*{I. Research question}
 CAD annotates abuse in conversation [1, 8]. Prior work evaluates graph-based conversational modeling \cite{nouri2025}. We test whether past conversational structure adds predictive information beyond the current message and sequential history under a fixed causal protocol.
@@ -87,6 +87,36 @@ DistilBERT + GraphSAGE minus Text-only DistilBERT changed macro F1 by +0.001. Th
 DistilBERT + R-GCN minus Text-only DistilBERT changed macro F1 by -0.008. The interval includes zero.
 
 DistilBERT + GraphSAGE minus edge-free GraphSAGE changed macro F1 by +0.001. The interval includes zero.
+
+\section*{ModernBERT and graph-attention extension}
+A separate ModernBERT-base family was trained on the same frozen CAD partition, with the same validation-only checkpoint and threshold selection. Its GNNs use embeddings from the matching text-only ModernBERT checkpoint. The three-layer GAT is an independently implemented ConversationALD-style adaptation, not an exact reproduction.
+
+\noindent\textbf{full-modern-42 CAD test metrics}\par
+\begin{tabularx}{\linewidth}{Xrrrrr}
+Model & N & Macro F1 & AP & Recall & FPR\\
+TF-IDF + logistic regression & 5221 & 0.624 & 0.310 & 0.244 & 0.037\\
+Text-only ModernBERT & 5221 & 0.683 & 0.395 & 0.402 & 0.051\\
+Sequential ModernBERT & 5221 & 0.645 & 0.298 & 0.412 & 0.086\\
+ModernBERT + GraphSAGE & 5221 & 0.672 & 0.366 & 0.392 & 0.056\\
+ModernBERT + R-GCN & 5221 & 0.666 & 0.363 & 0.348 & 0.045\\
+ModernBERT + GAT & 5221 & 0.673 & 0.369 & 0.402 & 0.059\\
+GAT without edges & 5221 & 0.666 & 0.364 & 0.500 & 0.097\\
+GAT with reply edges & 5221 & 0.668 & 0.359 & 0.458 & 0.082\\
+\end{tabularx}
+\par\medskip
+\begin{center}
+\includegraphics[width=.94\linewidth]{../../results/figures/full-modern-42_comparison.png}
+ModernBERT family CAD test metrics on full-modern-42.
+\end{center}
+\noindent\textbf{ModernBERT paired conversation bootstrap (500 replicates)}\par
+\begin{tabularx}{\linewidth}{XXX}
+Comparison & F1 delta & 95\% interval\\
+GAT minus text-only ModernBERT & -0.010 & -0.023 to +0.003\\
+GAT minus edge-free GAT & +0.007 & -0.005 to +0.019\\
+GAT minus reply-only GAT & +0.006 & -0.004 to +0.015\\
+\end{tabularx}
+\par\medskip
+All three intervals include zero; these data do not establish an advantage for GAT over text-only ModernBERT or either edge-control variant.
 
 The source corpus has 9,700 missing-parent references. In the eligible test partition, 424 targets have no incoming graph edge. Frozen embeddings, token budgets and observed graph reachability limit attribution of differences solely to graph topology.
 

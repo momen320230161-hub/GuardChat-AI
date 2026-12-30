@@ -18,6 +18,16 @@ ROOT = Path(__file__).resolve().parents[1]
 TITLE = "GuardChat AI: Context-Aware Hate Speech Detection Using Transformer-Based Language Models and Graph Neural Networks"
 CORE = {"tfidf": "TF-IDF + logistic regression", "text": "Text-only DistilBERT", "sequence": "Sequential DistilBERT",
         "sage": "DistilBERT + GraphSAGE", "rgcn": "DistilBERT + R-GCN"}
+MODERN = {
+    "tfidf": "TF-IDF + logistic regression",
+    "modern_text": "Text-only ModernBERT",
+    "modern_sequence": "Sequential ModernBERT",
+    "modern_sage": "ModernBERT + GraphSAGE",
+    "modern_rgcn": "ModernBERT + R-GCN",
+    "modern_gat": "ModernBERT + GAT",
+    "modern_gat_self": "GAT without edges",
+    "modern_gat_reply": "GAT with reply edges",
+}
 
 
 def load(path, default=None):
@@ -58,6 +68,8 @@ def manuscript():
               "DistilBERT classifiers, GraphSAGE and a relational graph convolutional network. "
               f"The complete {run} comparison evaluated {n:,} shared held-out messages. "
               f"{CORE[strongest]} obtained the highest observed macro F1 ({models[strongest]['f1_macro']:.3f}). "
+              "On the same targets, a separate ModernBERT-base run scored 0.683 macro F1 with text alone and "
+              "0.673 with GAT; paired intervals include zero and do not establish a clear GAT benefit. "
               "A local moderation workspace exposes model scores, contextual evidence and human-review decisions.")
     heading("I. Research question")
     paragraph("CAD annotates abuse in conversation [1, 8]. Prior work evaluates graph-based conversational "
@@ -123,6 +135,41 @@ def manuscript():
                               "The interval excludes zero under the paired bootstrap.")
             paragraph(f"{left} minus {right} changed macro F1 by "
                       f"{comparison['macro_f1_delta']:+.3f}. {interpretation}")
+    modern = load("results/metrics/full-modern-42.json")
+    if modern and MODERN.keys() <= modern["models"].keys():
+        modern_run = f"{modern['profile']}-modern-{modern['seed']}"
+        heading("ModernBERT and graph-attention extension")
+        paragraph("A separate ModernBERT-base family was trained on the same frozen CAD partition, with the "
+                  "same validation-only checkpoint and threshold selection. Its GNNs use embeddings from the "
+                  "matching text-only ModernBERT checkpoint. The three-layer GAT is an independently "
+                  "implemented ConversationALD-style adaptation, not an exact reproduction.")
+        modern_rows = []
+        for name, label in MODERN.items():
+            result = modern["models"][name]
+            modern_rows.append((label, str(result["n"]), f"{result['f1_macro']:.3f}",
+                               f"{result['pr_auc_average_precision']:.3f}", f"{result['recall']:.3f}",
+                               f"{result['false_positive_rate']:.3f}"))
+        table(f"{modern_run} CAD test metrics",
+              ["Model", "N", "Macro F1", "AP", "Recall", "FPR"], modern_rows)
+        modern_figure = ROOT / f"results/figures/{modern_run}_comparison.png"
+        if modern_figure.is_file():
+            items.append(("figure", (modern_figure, f"ModernBERT family CAD test metrics on {modern_run}.")))
+        modern_paired = load(f"results/ablations/{modern_run}_paired.json", {}).get("comparisons", {})
+        keys = ("modern_gat_minus_modern_text", "modern_gat_minus_modern_gat_self",
+                "modern_gat_minus_modern_gat_reply")
+        if all(key in modern_paired for key in keys):
+            rows = []
+            for key, label in zip(keys, ("GAT minus text-only ModernBERT",
+                                         "GAT minus edge-free GAT",
+                                         "GAT minus reply-only GAT")):
+                result = modern_paired[key]
+                low, high = result["interval_95"]
+                rows.append((label, f"{result['macro_f1_delta']:+.3f}",
+                             f"{low:+.3f} to {high:+.3f}"))
+            table("ModernBERT paired conversation bootstrap (500 replicates)",
+                  ["Comparison", "F1 delta", "95% interval"], rows)
+            paragraph("All three intervals include zero; these data do not establish an advantage for GAT "
+                      "over text-only ModernBERT or either edge-control variant.")
     paragraph(f"The source corpus has {audit['absent_parent_references']:,} missing-parent references. In the eligible test partition, "
               f"{audit['graph']['test']['isolated_targets']:,} targets have no incoming graph edge. "
               "Frozen embeddings, token budgets and observed graph reachability limit attribution of differences "

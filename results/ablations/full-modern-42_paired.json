@@ -1,0 +1,87 @@
+{
+  "run": "full-modern-42",
+  "clusters": 342,
+  "definition": "Paired percentile bootstrap by conversation, conditional on selected checkpoints and thresholds.",
+  "comparisons": {
+    "modern_text_minus_tfidf": {
+      "macro_f1_delta": 0.05942935207057409,
+      "interval_95": [
+        0.031071877193636986,
+        0.08439981533218043
+      ],
+      "replicates": 500
+    },
+    "modern_sequence_minus_modern_text": {
+      "macro_f1_delta": -0.03816999150139333,
+      "interval_95": [
+        -0.060026996587022124,
+        -0.01357347375447415
+      ],
+      "replicates": 500
+    },
+    "modern_sage_minus_modern_sequence": {
+      "macro_f1_delta": 0.027216722079945188,
+      "interval_95": [
+        0.0040619523359177855,
+        0.04778883285809421
+      ],
+      "replicates": 500
+    },
+    "modern_rgcn_minus_modern_sequence": {
+      "macro_f1_delta": 0.021462391716795426,
+      "interval_95": [
+        -0.0020085373622966943,
+        0.04299421213415475
+      ],
+      "replicates": 500
+    },
+    "modern_gat_minus_modern_sequence": {
+      "macro_f1_delta": 0.02818345770656494,
+      "interval_95": [
+        0.00481518752924153,
+        0.047945186907741466
+      ],
+      "replicates": 500
+    },
+    "modern_sage_minus_modern_text": {
+      "macro_f1_delta": -0.010953269421448142,
+      "interval_95": [
+        -0.024862017278254534,
+        0.001885026892085017
+      ],
+      "replicates": 500
+    },
+    "modern_rgcn_minus_modern_text": {
+      "macro_f1_delta": -0.016707599784597904,
+      "interval_95": [
+        -0.030056909210847648,
+        -0.002448582543974843
+      ],
+      "replicates": 500
+    },
+    "modern_gat_minus_modern_text": {
+      "macro_f1_delta": -0.00998653379482839,
+      "interval_95": [
+        -0.022882063256640703,
+        0.0033143517519654306
+      ],
+      "replicates": 500
+    },
+    "modern_gat_minus_modern_gat_self": {
+      "macro_f1_delta": 0.007347644432922573,
+      "interval_95": [
+        -0.004618088072006851,
+        0.018643336368331098
+      ],
+      "replicates": 500
+    },
+    "modern_gat_minus_modern_gat_reply": {
+      "macro_f1_delta": 0.005610934470201778,
+      "interval_95": [
+        -0.004298249663012171,
+        0.015458838227110012
+      ],
+      "replicates": 500
+    }
+  }
+}

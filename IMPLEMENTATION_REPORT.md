@@ -41,7 +41,7 @@ AP is average precision. FPR is false-positive rate. Latencies use warm batch-on
 | full-42 | DistilBERT + GraphSAGE | 5,221 | 0.681 | 0.388 | 40.2% | 5.2% | 94.2 |
 | full-42 | DistilBERT + R-GCN | 5,221 | 0.672 | 0.354 | 34.4% | 4.0% | 80.5 |
 
-The largest complete comparison is `full-42`. Full seed 42 has 5 of 5 core exports. Smoke and development are fixed subsets.
+The complete original DistilBERT-family comparison is `full-42` with 5 of 5 core exports. The full ModernBERT-family comparison is reported separately below. Smoke and development are fixed subsets.
 
 ## Context, edge controls and errors
 
@@ -55,6 +55,34 @@ The largest complete comparison is `full-42`. Full seed 42 has 5 of 5 core expor
 | rgcn minus text | -0.008 | -0.025 to +0.006 |
 | rgcn minus sage | -0.010 | -0.023 to +0.002 |
 | sage minus sage_self | +0.001 | -0.014 to +0.012 |
+
+
+## ModernBERT full-profile extension
+
+This is a distinct family on the same frozen 5,221-target test set. GAT is an adaptation, not an exact ConversationALD reproduction.
+
+| Model | Test N | Macro F1 | AP | Positive recall | FPR | p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| TF-IDF + logistic regression | 5,221 | 0.624 | 0.310 | 24.4% | 3.7% | 2.3 |
+| Text-only ModernBERT | 5,221 | 0.683 | 0.395 | 40.2% | 5.1% | 78.1 |
+| Sequential ModernBERT | 5,221 | 0.645 | 0.298 | 41.2% | 8.6% | 65.8 |
+| ModernBERT + GraphSAGE | 5,221 | 0.672 | 0.366 | 39.2% | 5.6% | 187.7 |
+| ModernBERT + R-GCN | 5,221 | 0.666 | 0.363 | 34.8% | 4.5% | 195.1 |
+| ModernBERT + GAT | 5,221 | 0.673 | 0.369 | 40.2% | 5.9% | 191.4 |
+| GAT without edges | 5,221 | 0.666 | 0.364 | 50.0% | 9.7% | 190.3 |
+| GAT with reply edges | 5,221 | 0.668 | 0.359 | 45.8% | 8.2% | 193.2 |
+
+### ModernBERT paired comparisons
+
+500-replicate conversation-level bootstrap; intervals are conditional on selected checkpoints and thresholds.
+
+| Comparison | Macro F1 change | Paired 95% interval |
+| --- | ---: | ---: |
+| modern_gat minus modern_text | -0.010 | -0.023 to +0.003 |
+| modern_gat minus modern_gat_self | +0.007 | -0.005 to +0.019 |
+| modern_gat minus modern_gat_reply | +0.006 | -0.004 to +0.015 |
+
+The three GAT intervals include zero; this run does not show a clear advantage from graph message passing or the full edge set.
 
 - Counter speech, 64 targets for text-only DistilBERT. FPR 7.8%.
 - Non-hateful slurs, 18 targets for text-only DistilBERT. FPR 27.8%.

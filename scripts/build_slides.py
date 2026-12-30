@@ -138,8 +138,8 @@ class Deck:
             if index < len(labels) - 1:
                 self.arrow(x + width + 3, 270, gap - 5)
 
-    def chart(self, report):
-        vals = [(name, report["models"][key]) for key, name in CORE.items()]
+    def chart(self, report, models=CORE):
+        vals = [(name, report["models"][key]) for key, name in models.items()]
         left = 339
         span = 496
         for index, (label, result) in enumerate(vals):
@@ -231,6 +231,42 @@ def build():
     else:
         deck.stack([("Matched comparison", f"Sequential macro F1 {metrics['sequence']['f1_macro']:.3f}. "
                                            f"GraphSAGE macro F1 {metrics['sage']['f1_macro']:.3f}.")])
+
+    modern = load("results/metrics/full-modern-42.json")
+    if modern and {"tfidf", "modern_text", "modern_sequence", "modern_sage",
+                   "modern_rgcn", "modern_gat"} <= modern["models"].keys():
+        modern_models = {
+            "tfidf": "TF-IDF",
+            "modern_text": "ModernBERT text",
+            "modern_sequence": "ModernBERT sequence",
+            "modern_sage": "ModernBERT + GraphSAGE",
+            "modern_rgcn": "ModernBERT + R-GCN",
+            "modern_gat": "ModernBERT + GAT",
+        }
+        deck.page("ModernBERT extension", "Full frozen CAD test set",
+                  "A separate encoder family; all models share the same 5,221 targets",
+                  notes="Source: results/metrics/full-modern-42.json. Checkpoints and thresholds selected on validation.")
+        deck.chart(modern, modern_models)
+        modern_paired = load("results/ablations/full-modern-42_paired.json", {}).get("comparisons", {})
+        modern_rows = []
+        for label, key in (
+            ("GAT minus text-only ModernBERT", "modern_gat_minus_modern_text"),
+            ("GAT minus edge-free GAT", "modern_gat_minus_modern_gat_self"),
+            ("GAT minus reply-only GAT", "modern_gat_minus_modern_gat_reply"),
+        ):
+            if key in modern_paired:
+                result = modern_paired[key]
+                low, high = result["interval_95"]
+                modern_rows.append((label, f"{result['macro_f1_delta']:+.3f}; "
+                                            f"paired 95% interval {low:+.3f} to {high:+.3f}."))
+        deck.page("ModernBERT extension", "GAT and edge controls",
+                  "Paired bootstrap resamples conversations, conditional on selected checkpoints and thresholds")
+        if modern_rows:
+            deck.stack(modern_rows)
+            deck.stack([("Interpretation", "All intervals include zero; the experiment does not show a clear "
+                                          "benefit from graph message passing.")], y=390)
+        else:
+            deck.stack([("Paired comparison", "Full-run GAT controls are not available.")])
 
     deck.page("Robustness", "Functional tests and interpretation",
               "HateCheck and HateXplain use independent evaluation protocols", refs=(urls[5], urls[6]))

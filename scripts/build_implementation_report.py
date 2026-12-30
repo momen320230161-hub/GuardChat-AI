@@ -54,8 +54,9 @@ def build():
             rows.append(f"| {run_id} | {label} | {m['n']:,} | {m['f1_macro']:.3f} | "
                         f"{m['pr_auc_average_precision']:.3f} | {m['recall']:.1%} | "
                         f"{m['false_positive_rate']:.1%} | {m['latency_ms_p95']:.1f} |")
-    rows.extend(["", f"The largest complete comparison is `{main_id}`. Full seed 42 has "
-                 f"{len(CORE.keys() & full['models'].keys())} of 5 core exports. Smoke and development are fixed subsets.",
+    rows.extend(["", f"The complete original DistilBERT-family comparison is `{main_id}` with "
+                 f"{len(CORE.keys() & full['models'].keys())} of 5 core exports. The full ModernBERT-family "
+                 "comparison is reported separately below. Smoke and development are fixed subsets.",
                  "", "## Context, edge controls and errors", ""])
     paired = load(f"results/ablations/{main_id}_paired.json", {}).get("comparisons", {})
     if paired:
@@ -64,6 +65,43 @@ def build():
             lo, hi = value["interval_95"]
             rows.append(f"| {comparison.replace('_minus_', ' minus ')} | {value['macro_f1_delta']:+.3f} | {lo:+.3f} to {hi:+.3f} |")
         rows.append("")
+    modern = load("results/metrics/full-modern-42.json")
+    if modern:
+        modern_labels = {
+            "tfidf": "TF-IDF + logistic regression",
+            "modern_text": "Text-only ModernBERT",
+            "modern_sequence": "Sequential ModernBERT",
+            "modern_sage": "ModernBERT + GraphSAGE",
+            "modern_rgcn": "ModernBERT + R-GCN",
+            "modern_gat": "ModernBERT + GAT",
+            "modern_gat_self": "GAT without edges",
+            "modern_gat_reply": "GAT with reply edges",
+        }
+        rows.extend(["", "## ModernBERT full-profile extension", "",
+                     "This is a distinct family on the same frozen 5,221-target test set. GAT is an adaptation, "
+                     "not an exact ConversationALD reproduction.",
+                     "", "| Model | Test N | Macro F1 | AP | Positive recall | FPR | p95 ms |",
+                     "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"])
+        for name, label in modern_labels.items():
+            metric = modern["models"].get(name)
+            if metric:
+                rows.append(f"| {label} | {metric['n']:,} | {metric['f1_macro']:.3f} | "
+                            f"{metric['pr_auc_average_precision']:.3f} | {metric['recall']:.1%} | "
+                            f"{metric['false_positive_rate']:.1%} | {metric['latency_ms_p95']:.1f} |")
+        modern_id = f"{modern['profile']}-modern-{modern['seed']}"
+        modern_paired = load(f"results/ablations/{modern_id}_paired.json", {}).get("comparisons", {})
+        rows.extend(["", "### ModernBERT paired comparisons", "",
+                     "500-replicate conversation-level bootstrap; intervals are conditional on selected checkpoints and thresholds.",
+                     "", "| Comparison | Macro F1 change | Paired 95% interval |", "| --- | ---: | ---: |"])
+        for key in ("modern_gat_minus_modern_text", "modern_gat_minus_modern_gat_self",
+                    "modern_gat_minus_modern_gat_reply"):
+            result = modern_paired.get(key)
+            if result:
+                lo, hi = result["interval_95"]
+                rows.append(f"| {key.replace('_minus_', ' minus ')} | {result['macro_f1_delta']:+.3f} | "
+                            f"{lo:+.3f} to {hi:+.3f} |")
+        rows.extend(["", "The three GAT intervals include zero; this run does not show a clear advantage from "
+                     "graph message passing or the full edge set.", ""])
     text = main["models"]["text"]
     cases = text["slices"]
     for key, label in (("primary/CounterSpeech", "Counter speech"), ("primary/Slur", "Non-hateful slurs"),
