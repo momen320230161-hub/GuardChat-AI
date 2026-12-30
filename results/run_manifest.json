@@ -30,6 +30,7 @@
     "encoder": "answerdotai/ModernBERT-base",
     "encoder_revision": "8949b909ec900327062f0ebf497f51aef5e6f0c8",
     "encoder_license": "Apache-2.0",
+    "model_root": "D:/GuardChat-v2-20261230/models",
     "checkpoint_root": "D:/GuardChat-v2-20261230/checkpoints",
     "run_family_status": "smoke_validated_full_not_started",
     "smoke_run": {

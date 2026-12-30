@@ -22,6 +22,7 @@ from src.graphs.causal import Conversations, RELATIONS
 from src.models.architectures import MODEL_NAMES, pack_text
 from src.models.inference import Predictor
 from src.models.hatexplain import HATEXPLAIN_DIR, LABELS as HATEXPLAIN_LABELS, load_hatexplain
+from src.models.paths import MODEL_ROOT, existing_model_directory
 from src.models.threat import CATEGORY, THREAT_DIR, load_threat
 from src.security.integrity import ROOT, digest, redact
 
@@ -31,9 +32,9 @@ LOCK = Lock()
 RUN = os.getenv("GUARDCHAT_RUN", "full-42")
 if not re.fullmatch(r"(?:smoke|development|full)(?:-modern)?-[0-9]+", RUN):
     raise RuntimeError("Invalid GUARDCHAT_RUN")
-RUN_DIR = ROOT / "models" / RUN
 FULL_TEXT_RUN = "full-42"
-FULL_TEXT_DIR = ROOT / "models" / FULL_TEXT_RUN / "text"
+FULL_TEXT_DIR = existing_model_directory(FULL_TEXT_RUN, "text")
+RUN_DIR = MODEL_ROOT / RUN
 DEPLOYMENT_MODELS = dict(MODEL_NAMES)
 if RUN != FULL_TEXT_RUN:
     DEPLOYMENT_MODELS["text_full"] = "Text-only DistilBERT (full data)"
@@ -137,7 +138,7 @@ async def response_headers(request, call_next):
 
 
 def model_directory(name):
-    return FULL_TEXT_DIR if name == "text_full" else RUN_DIR / name
+    return FULL_TEXT_DIR if name == "text_full" else existing_model_directory(RUN, name)
 
 
 @lru_cache(maxsize=len(DEPLOYMENT_MODELS))

@@ -10,6 +10,7 @@ if str(ROOT_SCRIPT) not in sys.path:
 from src.security.integrity import ROOT, digest, verify, write_json
 from src.models.threat import THREAT_DIR
 from src.models.hatexplain import HATEXPLAIN_DIR
+from src.models.paths import existing_model_directory
 from src.evaluation.shared import score
 
 
@@ -27,7 +28,7 @@ def verify_experiments():
         test_size = sum(report["target_counts"]["test"].values())
         identity = None
         for name, metric in report["models"].items():
-            directory = ROOT / "models" / run / name
+            directory = existing_model_directory(run, name)
             verify(directory, load(directory / "manifest.json")["files"])
             meta = load(directory / "model.json")
             path_predictions = ROOT / "results/predictions" / run / f"{name}.json"

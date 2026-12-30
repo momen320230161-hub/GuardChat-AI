@@ -49,8 +49,10 @@ python -m src.training.run --profile smoke --seed 42 --ablate
 python -m src.training.run --profile smoke --seed 43
 python -m src.training.run --profile development --seed 42 --ablate --only tfidf text sequence sage rgcn sage_self
 python -m src.training.run --profile full --seed 42 --resume --ablate --only text sequence sage rgcn sage_self
+$env:GUARDCHAT_MODEL_ROOT = 'D:\GuardChat-v2-20261230\models'
 python -m src.training.run --profile full --seed 42 --family modernbert --resume --device auto --checkpoint-dir D:\GuardChat-v2-20261230\checkpoints
 python -m src.training.run --profile full --seed 42 --family modernbert --resume --ablate --only modern_gat_self modern_gat_reply --checkpoint-dir D:\GuardChat-v2-20261230\checkpoints
+powershell -ExecutionPolicy Bypass -File scripts/start.ps1 -Run full-modern-42 -ModelRoot $env:GUARDCHAT_MODEL_ROOT
 python -m src.evaluation.hatecheck development-42 --model text
 python -m src.evaluation.auxiliary
 python -m src.evaluation.duplicates
@@ -60,7 +62,7 @@ python -m src.evaluation.repeated smoke --family modernbert
 python -m src.evaluation.plots
 ```
 
-Run the full command without `--only` to include TF-IDF. `--resume` restores optimizer, scheduler, checkpoint and RNG state from a matching configuration. `--batch`, `--epochs` and `--device cpu` support lower-memory runs. Use a distinct seed or fresh export directory for a different configuration. Graph models require the matching text-only checkpoint from their own run. The pinned DistilBERT and ModernBERT encoders are downloaded as safetensors on the first cache miss. ModernBERT uses batch size 1 with gradient accumulation for the 4-GB GPU target. Its separate run writes to `full-modern-42`, preserving `full-42`. Profiles share fixed membership across seeds. Training emits raw score exports, model checksums, metrics and elapsed-time logs. Smoke and development results are subset experiments.
+Run the full command without `--only` to include TF-IDF. `--resume` restores optimizer, scheduler, checkpoint and RNG state from a matching configuration. `--batch`, `--epochs` and `--device cpu` support lower-memory runs. Use a distinct seed or fresh export directory for a different configuration. Graph models require the matching text-only checkpoint from their own run. The pinned DistilBERT and ModernBERT encoders are downloaded as safetensors on the first cache miss. ModernBERT uses batch size 1 with gradient accumulation for the 4-GB GPU target. Its separate run writes to `full-modern-42`, preserving `full-42`. If model artifacts need to be stored outside the repository, set `GUARDCHAT_MODEL_ROOT` to an absolute directory; the app and integrity checker resolve the configured run there and fall back to existing default-root artifacts. Profiles share fixed membership across seeds. Training emits raw score exports, model checksums, metrics and elapsed-time logs. Smoke and development results are subset experiments.
 
 The ModernBERT + GAT model is an independently implemented adaptation of the three-layer attention architecture described in [ConversationALD](research/ConversationALD-reference.md). It uses GuardChat's strictly causal CAD graph, not the reconstructed Reddit affordance graph. The published task labels, test split and graph data differ, so paper scores are not directly comparable. Exact source reproduction is blocked by absent upstream weights, unavailable reconstructed conversations and the reference checkout's missing license file.
 

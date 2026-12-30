@@ -14,6 +14,7 @@ from src.evaluation.metrics import summarize
 from src.graphs.causal import Neighborhood
 from src.models.architectures import MODEL_NAMES
 from src.models.inference import Predictor
+from src.models.paths import existing_model_directory
 from src.security.integrity import ROOT, redact, verify, write_json
 
 
@@ -28,7 +29,7 @@ def evaluate(run, model, device):
     with (folder / "test_suite_cases.csv").open(encoding="utf-8-sig", newline="") as stream:
         cases = list(csv.DictReader(stream))
     torch.set_num_threads(min(4, torch.get_num_threads()))
-    predictor = Predictor(ROOT / "models" / run / model, device)
+    predictor = Predictor(existing_model_directory(run, model), device)
     graphs = [Neighborhood((Message(row["case_id"], "isolated", redact(row["test_case"]), None, 1),), ())
               for row in cases]
     scores = np.concatenate([predictor.scores(graphs[i:i + 16]) for i in range(0, len(graphs), 16)])

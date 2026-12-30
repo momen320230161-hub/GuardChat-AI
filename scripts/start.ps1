@@ -1,7 +1,8 @@
-param([ValidatePattern('^(smoke|development|full)(-modern)?-[0-9]+$')][string]$Run='full-42')
+param([ValidatePattern('^(smoke|development|full)(-modern)?-[0-9]+$')][string]$Run='full-42', [string]$ModelRoot=$env:GUARDCHAT_MODEL_ROOT)
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 $env:GUARDCHAT_RUN = $Run
+if ($ModelRoot) { $env:GUARDCHAT_MODEL_ROOT = $ModelRoot }
 if (!(Test-Path 'frontend/dist/index.html')) {
     Push-Location frontend
     try {

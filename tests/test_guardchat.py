@@ -3,7 +3,9 @@ import io
 import json
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from uuid import uuid4
 from zipfile import ZipFile
 
@@ -17,6 +19,7 @@ from src.graphs.causal import Conversations, diagnostics
 from src.models.architectures import GraphClassifier, graph_tensors
 from src.models.inference import Predictor
 from src.models.hatexplain import HATEXPLAIN_DIR
+from src.models import paths as model_paths
 from src.models.threat import THREAT_DIR
 from src.security.integrity import digest, redact, verify
 from src.training.run import fit_neural, set_seed
@@ -24,6 +27,28 @@ from scripts.check_artifacts import audit_docx_page_fields
 
 
 class GuardChatTests(unittest.TestCase):
+    def test_model_root_resolves_configured_artifacts_and_default_fallback(self):
+        with TemporaryDirectory() as configured, TemporaryDirectory() as default:
+            configured_root = Path(configured)
+            default_root = Path(default)
+            (default_root / "run" / "baseline").mkdir(parents=True)
+            with patch.object(model_paths, "MODEL_ROOT", configured_root), patch.object(
+                model_paths, "DEFAULT_MODEL_ROOT", default_root
+            ):
+                self.assertEqual(
+                    model_paths.existing_model_directory("run", "baseline"),
+                    default_root / "run" / "baseline",
+                )
+                self.assertEqual(
+                    model_paths.existing_model_directory("run", "modern"),
+                    configured_root / "run" / "modern",
+                )
+                (configured_root / "run" / "modern").mkdir(parents=True)
+                self.assertEqual(
+                    model_paths.existing_model_directory("run", "modern"),
+                    configured_root / "run" / "modern",
+                )
+
     def test_research_paper_has_dynamic_page_numbers(self):
         self.assertGreaterEqual(
             audit_docx_page_fields(

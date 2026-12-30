@@ -27,12 +27,13 @@ from src.models.architectures import (
     ENCODER_ID, ENCODER_REV, MODERN_ENCODER_ID, MODERN_ENCODER_REV, MODEL_NAMES,
     GraphClassifier, encode, graph_tensors, pack_text, text_logits,
 )
+from src.models.paths import MODEL_ROOT, existing_model_directory
 from src.security.integrity import ROOT, digest, file_manifest, opaque, verify, write_json
 
 LOG = logging.getLogger("guardchat")
 ENCODERS = {
-    "distilbert": (ENCODER_ID, ENCODER_REV, ROOT / "models/encoder"),
-    "modernbert": (MODERN_ENCODER_ID, MODERN_ENCODER_REV, ROOT / "models/encoder-modernbert"),
+    "distilbert": (ENCODER_ID, ENCODER_REV, existing_model_directory("encoder")),
+    "modernbert": (MODERN_ENCODER_ID, MODERN_ENCODER_REV, existing_model_directory("encoder-modernbert")),
 }
 
 
@@ -233,7 +234,7 @@ def run(profile="smoke", seed=42, resume=False, ablate=False, device="auto", bat
     split_counts = {split: dict(Counter(str(m.label) for m in targets[split])) for split in SPLITS}
     run_name = f"{profile}-{seed}" if family == "distilbert" else f"{profile}-modern-{seed}"
     metrics_path = ROOT / f"results/metrics/{run_name}.json"
-    run_assets = ROOT / "models" / run_name
+    run_assets = MODEL_ROOT / run_name
     checkpoint_root = (Path(checkpoint_dir) if checkpoint_dir is not None else ROOT / "checkpoints") / run_name
     encoder_id, encoder_revision, _ = ENCODERS[family]
     run_signature = (opaque(repr((settings, benchmark_hash, str(device), torch.__version__, sklearn.__version__)))
