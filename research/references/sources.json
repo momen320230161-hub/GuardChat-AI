@@ -68,5 +68,13 @@
     "title": "Toxic Comment Classification Challenge",
     "venue": "Kaggle competition",
     "url": "https://www.kaggle.com/competitions/jigsaw-toxic-comment-classification-challenge/data"
+  },
+  {
+    "key": "warner2024",
+    "authors": "Benjamin Warner, Antoine Chaffin, Benjamin Clavié, Orion Weller, Oskar Hallström, Said Taghadouini, Alexis Gallagher, Raja Biswas, Faisal Ladhak, Tom Aarsen, Nathan Cooper, Griffin Adams, Jeremy Howard, and Iacopo Poli",
+    "title": "Smarter, Better, Faster, Longer: A Modern Bidirectional Encoder for Fast, Memory Efficient, and Long Context Finetuning and Inference",
+    "venue": "arXiv preprint arXiv:2412.13663",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2412.13663"
   }
 ]

@@ -1,11 +1,13 @@
 import torch
 from torch import nn
-from torch_geometric.nn import RGCNConv, SAGEConv
+from torch_geometric.nn import GATConv, RGCNConv, SAGEConv
 
 from src.models.catalog import MODEL_NAMES
 
 ENCODER_ID = "distilbert/distilbert-base-uncased"
 ENCODER_REV = "12040accade4e8a0f71eabdb258fecc2e7e948be"
+MODERN_ENCODER_ID = "answerdotai/ModernBERT-base"
+MODERN_ENCODER_REV = "8949b909ec900327062f0ebf497f51aef5e6f0c8"
 
 
 def pack_text(tokenizer, graphs, max_length, contextual, context_length=None, *, return_context=False):
@@ -35,20 +37,42 @@ def pack_text(tokenizer, graphs, max_length, contextual, context_length=None, *,
 
 
 class GraphClassifier(nn.Module):
-    def __init__(self, mode, input_dim, hidden, structural=False):
+    def __init__(self, mode, input_dim, hidden, structural=False, heads=8, dropout=0.4):
         super().__init__()
         self.mode = mode
         self.structural = structural
+        self.input_dim = input_dim
+        if mode == "gat":
+            if hidden % heads:
+                raise ValueError("GAT hidden size must be divisible by its attention head count")
+            self.layers = nn.ModuleList([
+                GATConv(input_dim, hidden // heads, heads=heads, concat=True, dropout=dropout),
+                GATConv(hidden, hidden // heads, heads=heads, concat=True, dropout=dropout),
+                GATConv(hidden, hidden, heads=1, concat=True, dropout=dropout),
+            ])
+            self.fusion = nn.Linear(input_dim + hidden, input_dim)
+            self.dropout = nn.Dropout(dropout)
+            self.output = nn.Linear(input_dim, 1)
+            return
         input_dim += int(structural) * 3
         self.project = nn.Linear(input_dim, hidden)
         if mode == "sage":
             self.layers = nn.ModuleList([SAGEConv(hidden, hidden), SAGEConv(hidden, hidden)])
-        else:
+        elif mode == "rgcn":
             self.layers = nn.ModuleList([RGCNConv(hidden, hidden, 3), RGCNConv(hidden, hidden, 3)])
+        else:
+            raise ValueError(f"Unsupported graph model: {mode}")
         self.dropout = nn.Dropout(0.1)
         self.output = nn.Linear(hidden, 1)
 
     def forward(self, x, edges, relations, targets):
+        if self.mode == "gat":
+            target_text = x[targets]
+            for layer in self.layers:
+                x = self.dropout(torch.nn.functional.elu(layer(x, edges)))
+            fused = self.dropout(torch.nn.functional.gelu(
+                self.fusion(torch.cat([x[targets], target_text], dim=1))))
+            return self.output(fused).squeeze(-1)
         if self.structural:
             features = x.new_zeros((len(x), 3), dtype=torch.float32)
             features.index_put_((edges[1], relations), features.new_ones(len(relations)), accumulate=True)
@@ -58,6 +82,20 @@ class GraphClassifier(nn.Module):
             x = layer(x, edges, relations) if self.mode == "rgcn" else layer(x, edges)
             x = self.dropout(x.relu())
         return self.output(x[targets]).squeeze(-1)
+
+    @torch.inference_mode()
+    def target_attention(self, x, edges, target):
+        if self.mode != "gat":
+            raise ValueError("Attention weights are available only for GAT models")
+        weights = None
+        for layer in self.layers:
+            x, (edges, weights) = layer(x, edges, return_attention_weights=True)
+            x = torch.nn.functional.elu(x)
+        incoming = edges[1] == target
+        if weights is None or not incoming.any():
+            return []
+        mean_weights = weights.mean(dim=1)
+        return [(int(source), float(weight)) for source, weight in zip(edges[0, incoming], mean_weights[incoming])]
 
 
 def graph_tensors(graphs, values, device, edge_mode="real"):
@@ -71,6 +109,8 @@ def graph_tensors(graphs, values, device, edge_mode="real"):
         relation_edges = graph.edges
         if edge_mode == "temporal":
             relation_edges = [e for e in relation_edges if e[2] == 0]
+        elif edge_mode == "reply":
+            relation_edges = [e for e in relation_edges if e[2] == 1]
         if edge_mode == "dedup":
             relation_edges = [(src, dst, 0) for src, dst in sorted({(s, d) for s, d, _ in relation_edges})]
         for src, dst, kind in relation_edges:
@@ -87,6 +127,8 @@ def encode(encoder, tokenizer, texts, device, max_length):
     encoded = tokenizer(texts, padding=True, truncation=True, max_length=max_length, return_tensors="pt")
     encoded = encoded.to(device)
     hidden = encoder(**encoded).last_hidden_state.float()
+    if getattr(encoder.config, "model_type", None) == "modernbert":
+        return hidden[:, 0].cpu()
     mask = encoded["attention_mask"].unsqueeze(-1)
     return ((hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp_min(1)).cpu()
 

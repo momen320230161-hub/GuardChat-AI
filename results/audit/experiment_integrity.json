@@ -49,5 +49,19 @@
     ],
     "test_targets": 110,
     "metric_file_sha256": "36cb3cbe756aba7783e8ae315aabfde26ed3668a5567f9cb26887adf50b53f71"
+  },
+  "smoke-modern-42": {
+    "verified_models": [
+      "modern_gat",
+      "modern_gat_reply",
+      "modern_gat_self",
+      "modern_rgcn",
+      "modern_sage",
+      "modern_sequence",
+      "modern_text",
+      "tfidf"
+    ],
+    "test_targets": 110,
+    "metric_file_sha256": "710309de97806c745251c9485930cb6dcafbd110cd1a2653c97f048ac52b9724"
   }
 }

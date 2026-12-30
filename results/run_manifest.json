@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "status": "implementation_in_progress",
+  "benchmark": {
+    "name": "GuardChat CAD frozen benchmark",
+    "digest": "2a5ed6a9fada6b45666ba39a195ed9bcfbfb138f96709f4964f116ca8034e496",
+    "test_targets": 5221,
+    "positive_label": "IdentityDirectedAbuse",
+    "positive_test_targets": 480,
+    "validation_policy": "Select checkpoint and threshold on the frozen validation partition only."
+  },
+  "preserved_baseline": {
+    "run_id": "full-42",
+    "encoder": "distilbert/distilbert-base-uncased",
+    "metrics_file": "results/metrics/full-42.json",
+    "status": "complete"
+  },
+  "reference": {
+    "paper": "https://aclanthology.org/2025.acl-long.894/",
+    "repository": "https://github.com/celia-nouri/ConversationALD",
+    "commit": "3028f124780b8f66cde1140194b91345548bba68",
+    "local_checkout": "../ConversationALD-reference",
+    "license_file_present": false,
+    "required_reconstructed_graph_data_available": false,
+    "exact_reproduction": false,
+    "adaptation_note": "research/ConversationALD-reference.md"
+  },
+  "modernbert": {
+    "run_id": "full-modern-42",
+    "encoder": "answerdotai/ModernBERT-base",
+    "encoder_revision": "8949b909ec900327062f0ebf497f51aef5e6f0c8",
+    "encoder_license": "Apache-2.0",
+    "checkpoint_root": "D:/GuardChat-v2-20261230/checkpoints",
+    "run_family_status": "smoke_validated_full_not_started",
+    "smoke_run": {
+      "run_id": "smoke-modern-42",
+      "status": "complete",
+      "test_targets": 110,
+      "test_positive_targets": 10,
+      "completed_models": [
+        "tfidf",
+        "modern_text",
+        "modern_sequence",
+        "modern_sage",
+        "modern_rgcn",
+        "modern_gat",
+        "modern_gat_self",
+        "modern_gat_reply"
+      ],
+      "metrics": {
+        "tfidf": {"macro_f1": 0.5791, "average_precision": 0.1711},
+        "modern_text": {"macro_f1": 0.4723, "average_precision": 0.1370},
+        "modern_sequence": {"macro_f1": 0.5387, "average_precision": 0.2174},
+        "modern_sage": {"macro_f1": 0.4762, "average_precision": 0.0787},
+        "modern_rgcn": {"macro_f1": 0.4660, "average_precision": 0.1108},
+        "modern_gat": {"macro_f1": 0.4660, "average_precision": 0.0847},
+        "modern_gat_self": {"macro_f1": 0.4634, "average_precision": 0.0767},
+        "modern_gat_reply": {"macro_f1": 0.4554, "average_precision": 0.0787}
+      },
+      "interpretation": "Smoke subset only (110 test targets, 10 positives); not a benchmark conclusion.",
+      "api_attention_check": "passed; modern_gat prediction returned normalized final-layer attention weights",
+      "paired_bootstrap": {
+        "file": "results/ablations/smoke-modern-42_paired.json",
+        "clusters": 75,
+        "replicates": 500,
+        "gat_minus_modern_text": {
+          "macro_f1_delta": -0.0063,
+          "interval_95": [-0.0914, 0.0520]
+        },
+        "gat_minus_edge_free": {
+          "macro_f1_delta": 0.0026,
+          "interval_95": [0.0, 0.0085]
+        },
+        "gat_minus_reply_only": {
+          "macro_f1_delta": 0.0106,
+          "interval_95": [0.0025, 0.0206]
+        },
+        "interpretation": "Very small test support; exploratory smoke only."
+      },
+      "interrupted_attempt": {
+        "model": "modern_text",
+        "epoch": 1,
+        "cause": "Checkpoint write exhausted free space on C:; the incomplete temporary checkpoint was removed and the retry writes checkpoints to D:."
+      }
+    },
+    "models": {
+      "tfidf": "smoke_complete_full_not_started",
+      "modern_text": "smoke_complete_full_not_started",
+      "modern_sequence": "smoke_complete_full_not_started",
+      "modern_sage": "smoke_complete_full_not_started",
+      "modern_rgcn": "smoke_complete_full_not_started",
+      "modern_gat": "smoke_complete_full_not_started",
+      "modern_gat_self": "smoke_complete_full_not_started",
+      "modern_gat_reply": "smoke_complete_full_not_started"
+    },
+    "results_file": "results/metrics/full-modern-42.json",
+    "test_prediction_count": null,
+    "integrity_check": "passed_python_scripts_check_experiments_py; eight smoke exports cover all 110 frozen smoke test IDs"
+  }
+}

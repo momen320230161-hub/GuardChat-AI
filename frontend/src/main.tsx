@@ -8,7 +8,8 @@ type Status = { run: string; recommended_model?: string | null; retention_minute
 type Turn = { id: string; speaker: 'A' | 'B'; text: string; reply_to?: string }
 type Review = 'Pending review' | 'False positive' | 'Dismissed' | 'Confirmed violation'
 type Prediction = { model: string; label: string; score: number; threshold: number; flagged: boolean;
-  latency_ms: number; profile: string; context_nodes: string[]; evaluated_edges: string[][] }
+  latency_ms: number; profile: string; context_nodes: string[]; evaluated_edges: string[][];
+  edge_attention: {source: string; weight: number}[] }
 type Threat = { label: string; score: number; threshold: number; flagged: boolean; latency_ms: number; dataset: string }
 type ContentLabel = 'normal' | 'offensive' | 'hatespeech'
 type ContentScore = { category: ContentLabel; scores: Record<ContentLabel, number> }
@@ -159,7 +160,7 @@ function App() {
   async function explain(model: string) {
     if (!current || busy) return
     const token = generation.current
-    setError(''); setBusy(true)
+    setContextModel(model); setError(''); setBusy(true)
     try {
       const through = entries.slice(0, entries.findIndex(entry => entry.id === current.id) + 1)
       const result = await request(through, model === 'threat' ? [] : [model], model)
@@ -312,6 +313,12 @@ function App() {
                     <ul>{explanation.context_impact.map(item => <li key={item.relation}>
                       {({previous: 'Chronological links', reply: 'Reply links', speaker: 'Same-speaker links'} as Record<string,string>)[item.relation]}: {number(item.delta * 100)} points
                     </li>)}</ul><p className="muted">Change in score when each relation is removed separately.</p></div>}
+                  {!!explanation?.predictions.find(item => item.model === contextModel)?.edge_attention.length &&
+                    <div><h3>GAT incoming-edge attention</h3>
+                      <ul>{explanation?.predictions.find(item => item.model === contextModel)?.edge_attention.map(item =>
+                        <li key={item.source}>{item.source}: {number(item.weight * 100)}%</li>)}</ul>
+                      <p className="muted">Final-layer attention diagnostic, not a causal explanation.</p>
+                    </div>}
                 </div>}
                 {flagged(current) && <div className="review"><h3>Human review</h3>
                   <label>Review decision<select value={current.review ?? 'Pending review'} onChange={event => review(event.target.value as Review)}>

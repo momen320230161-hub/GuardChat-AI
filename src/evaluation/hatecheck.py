@@ -18,7 +18,7 @@ from src.security.integrity import ROOT, redact, verify, write_json
 
 
 def evaluate(run, model, device):
-    if not re.fullmatch(r"(smoke|development|full)-[0-9]+", run):
+    if not re.fullmatch(r"(smoke|development|full)(?:-modern)?-[0-9]+", run):
         raise ValueError("Invalid run")
     source = json.loads(MANIFEST.read_text(encoding="utf-8"))["hatecheck"]
     folder = RAW / "hatecheck"

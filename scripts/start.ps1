@@ -1,4 +1,4 @@
-param([ValidatePattern('^(smoke|development|full)-[0-9]+$')][string]$Run='full-42')
+param([ValidatePattern('^(smoke|development|full)(-modern)?-[0-9]+$')][string]$Run='full-42')
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 $env:GUARDCHAT_RUN = $Run

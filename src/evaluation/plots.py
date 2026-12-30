@@ -10,7 +10,8 @@ from src.security.integrity import ROOT
 
 
 def export_figures(report):
-    label = f"{report['profile']}-{report['seed']}"
+    family_suffix = "-modern" if report.get("family") == "modernbert" else ""
+    label = f"{report['profile']}{family_suffix}-{report['seed']}"
     directory = ROOT / "results/figures"
     directory.mkdir(parents=True, exist_ok=True)
     core = [(name, report["models"][name]) for name in MODEL_NAMES if name in report["models"]]
@@ -24,7 +25,8 @@ def export_figures(report):
     ax.set_yticks(rows, [MODEL_NAMES[name] for name, _ in core])
     ax.set_xlim(0, 1)
     ax.invert_yaxis()
-    ax.set_title(f"CAD held-out comparison · {report['profile']} profile · seed {report['seed']}")
+    family_label = "ModernBERT" if report.get("family") == "modernbert" else "DistilBERT"
+    ax.set_title(f"CAD held-out · {family_label} · {report['profile']} · seed {report['seed']}", fontsize=12)
     ax.set_xlabel("Score")
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(loc="lower right")

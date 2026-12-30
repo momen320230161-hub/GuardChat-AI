@@ -1,6 +1,6 @@
 # GuardChat AI
 
-GuardChat AI compares five methods for detecting CAD identity-directed abuse in conversational messages. Its local moderation workspace exposes model scores, causal context and review actions. The CTI project and the earlier Desktop GuardChat project remain separate source references.
+GuardChat AI compares DistilBERT and ModernBERT text/graph methods for detecting CAD identity-directed abuse in conversational messages. Its local moderation workspace exposes model scores, causal context and review actions. The CTI project and the earlier Desktop GuardChat project remain separate source references.
 
 ## GitHub repository layout
 
@@ -24,7 +24,7 @@ From this directory on Windows:
 powershell -ExecutionPolicy Bypass -File scripts/start.ps1 -Run full-42
 ```
 
-Open [GuardChat](http://127.0.0.1:8000). On Linux or macOS, run `sh scripts/start.sh full-42`. Use `smoke-42` for the small verified demonstration. The app shows the models exported for the selected profile. Raw conversations stay in tab memory, and reset, reload or inactivity clears the session. The backend processes one request at a time, bounds incoming JSON and suppresses input echo in validation errors. The Civil Comments threat score and the HateXplain offensive-language assessment use separate trained classifiers. Scores support human review.
+Open [GuardChat](http://127.0.0.1:8000). On Linux or macOS, run `sh scripts/start.sh full-42`. Use `smoke-42` for the small verified demonstration or `full-modern-42` to load a completed ModernBERT run. The app shows the models exported for the selected profile. Raw conversations stay in tab memory, and reset, reload or inactivity clears the session. The backend processes one request at a time, bounds incoming JSON and suppresses input echo in validation errors. The Civil Comments threat score and the HateXplain offensive-language assessment use separate trained classifiers. Scores support human review.
 
 ## Environment and data
 
@@ -49,15 +49,20 @@ python -m src.training.run --profile smoke --seed 42 --ablate
 python -m src.training.run --profile smoke --seed 43
 python -m src.training.run --profile development --seed 42 --ablate --only tfidf text sequence sage rgcn sage_self
 python -m src.training.run --profile full --seed 42 --resume --ablate --only text sequence sage rgcn sage_self
+python -m src.training.run --profile full --seed 42 --family modernbert --resume --device auto --checkpoint-dir D:\GuardChat-v2-20261230\checkpoints
+python -m src.training.run --profile full --seed 42 --family modernbert --resume --ablate --only modern_gat_self modern_gat_reply --checkpoint-dir D:\GuardChat-v2-20261230\checkpoints
 python -m src.evaluation.hatecheck development-42 --model text
 python -m src.evaluation.auxiliary
 python -m src.evaluation.duplicates
 python -m src.evaluation.paired development-42
 python -m src.evaluation.repeated smoke
+python -m src.evaluation.repeated smoke --family modernbert
 python -m src.evaluation.plots
 ```
 
-Run the full command without `--only` to include TF-IDF. `--resume` restores optimizer, scheduler, checkpoint and RNG state from a matching configuration. `--batch`, `--epochs` and `--device cpu` support lower-memory runs. Use a distinct seed or fresh export directory for a different configuration. Both graph models require the selected text-only checkpoint from their own run. The pinned DistilBERT encoder is downloaded as safetensors on the first cache miss. Profiles share fixed membership across seeds. Training emits raw score exports, model checksums, metrics and elapsed-time logs. Smoke and development results are subset experiments.
+Run the full command without `--only` to include TF-IDF. `--resume` restores optimizer, scheduler, checkpoint and RNG state from a matching configuration. `--batch`, `--epochs` and `--device cpu` support lower-memory runs. Use a distinct seed or fresh export directory for a different configuration. Graph models require the matching text-only checkpoint from their own run. The pinned DistilBERT and ModernBERT encoders are downloaded as safetensors on the first cache miss. ModernBERT uses batch size 1 with gradient accumulation for the 4-GB GPU target. Its separate run writes to `full-modern-42`, preserving `full-42`. Profiles share fixed membership across seeds. Training emits raw score exports, model checksums, metrics and elapsed-time logs. Smoke and development results are subset experiments.
+
+The ModernBERT + GAT model is an independently implemented adaptation of the three-layer attention architecture described in [ConversationALD](research/ConversationALD-reference.md). It uses GuardChat's strictly causal CAD graph, not the reconstructed Reddit affordance graph. The published task labels, test split and graph data differ, so paper scores are not directly comparable. Exact source reproduction is blocked by absent upstream weights, unavailable reconstructed conversations and the reference checkout's missing license file.
 
 | Profile | Train | Validation | Test | Text / sequential token limits |
 | --- | ---: | ---: | ---: | --- |
@@ -80,6 +85,10 @@ python -m unittest discover -s tests -v
 ## Reports and evidence
 
 - [Technical migration audit](MIGRATION.md)
+- [ConversationALD method and adaptation note](research/ConversationALD-reference.md)
+- [Live experiment status](PROJECT_STATUS.md)
+- [Run handover](HANDOVER.md)
+- [Run manifest](results/run_manifest.json)
 - [Experiment findings](IMPLEMENTATION_REPORT.md)
 - [Research paper PDF](research/paper/GuardChat_Paper.pdf)
 - [Editable research report](research/paper/GuardChat_Paper.docx)

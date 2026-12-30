@@ -29,7 +29,7 @@ app = FastAPI(title="GuardChat AI", version="1.0")
 LOGGER = logging.getLogger("guardchat.api")
 LOCK = Lock()
 RUN = os.getenv("GUARDCHAT_RUN", "full-42")
-if not re.fullmatch(r"(?:smoke|development|full)-[0-9]+", RUN):
+if not re.fullmatch(r"(?:smoke|development|full)(?:-modern)?-[0-9]+", RUN):
     raise RuntimeError("Invalid GUARDCHAT_RUN")
 RUN_DIR = ROOT / "models" / RUN
 FULL_TEXT_RUN = "full-42"
@@ -87,6 +87,7 @@ class Score(BaseModel):
     artifact_sha256: str
     context_nodes: list[str]
     evaluated_edges: list[list[str]]
+    edge_attention: list[dict] = Field(default_factory=list)
 
 
 class AnalysisResponse(BaseModel):
@@ -198,7 +199,7 @@ def used_graph(graph, model):
         incoming[dst].append((src, dst, relation))
     frontier = {len(graph.nodes) - 1}
     edges = set()
-    for _ in range(2):
+    for _ in range(3 if model.kind == "gat" else 2):
         layer = {edge for node in frontier for edge in incoming[node]}
         edges.update(layer)
         frontier = {src for src, _, _ in layer}
@@ -258,10 +259,12 @@ def analyze(payload: AnalysisRequest):
                                          score=score, threshold=threshold, flagged=flagged, latency_ms=elapsed,
                                          profile=model.info["profile"], seed=model.info["seed"], artifact_sha256=checksum,
                                          context_nodes=used,
-                                         evaluated_edges=edges))
+                                         evaluated_edges=edges,
+                                         edge_attention=model.edge_attention(graph)
+                                         if payload.explain_model == name and model.kind == "gat" else []))
                 if payload.explain_model == name:
                     explanation = model.explain(graph, score)
-                    if model.kind in {"sage", "rgcn"}:
+                    if model.kind in {"sage", "rgcn", "gat"}:
                         context_impact = model.relation_impact(graph, score)
             except (OSError, RuntimeError, ValueError, KeyError, TypeError):
                 LOGGER.warning("Model artifact or inference unavailable for %s", name)

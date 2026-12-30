@@ -47,10 +47,12 @@ class Predictor:
             self.model = AutoModelForSequenceClassification.from_pretrained(
                 directory, local_files_only=True, use_safetensors=True).to(device).eval()
         else:
-            path = directory.parent / "text"
+            encoder_name = "modern_text" if self.config.get("family") == "modernbert" else "text"
+            path = directory.parent / encoder_name
             self.tokenizer, self.encoder = graph_encoder(self.device, path, json.dumps(self.info["encoder_files"], sort_keys=True))
             self.model = GraphClassifier(self.kind, self.encoder.config.hidden_size,
-                                         self.config["hidden"], self.config["structural"])
+                                         self.config["hidden"], self.config["structural"],
+                                         self.config.get("heads", 8), self.config.get("gat_dropout", 0.4))
             self.model.load_state_dict(load_file(str(directory / "graph.safetensors")))
             self.model.to(device).eval()
 
@@ -67,11 +69,23 @@ class Predictor:
         unique = {node.id: node.text for graph in graphs for node in graph.nodes}
         values = dict(zip(unique, encode(self.encoder, self.tokenizer, list(unique.values()), self.device, length)))
         mode = self.config["edge_mode"]
-        edge_mode = "dedup" if self.kind == "sage" and mode == "real" else mode
+        edge_mode = "dedup" if self.kind in {"sage", "gat"} and mode == "real" else mode
         return self.model(*graph_tensors(graphs, values, self.device, edge_mode)).sigmoid().cpu().numpy()
 
     def score(self, graph):
         return float(self.scores([graph])[0])
+
+    @torch.inference_mode()
+    def edge_attention(self, graph):
+        if self.kind != "gat":
+            return []
+        unique = {node.id: node.text for node in graph.nodes}
+        values = dict(zip(unique, encode(self.encoder, self.tokenizer, list(unique.values()),
+                                          self.device, self.config["max_length"])))
+        x, edges, _, targets = graph_tensors([graph], values, self.device, "dedup")
+        entries = self.model.target_attention(x, edges, int(targets[-1]))
+        ranked = sorted(entries, key=lambda item: item[1], reverse=True)
+        return [{"source": graph.nodes[index].id, "weight": weight} for index, weight in ranked]
 
     def explain(self, graph, base=None):
         target = graph.nodes[-1]

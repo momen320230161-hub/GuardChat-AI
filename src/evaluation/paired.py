@@ -20,11 +20,18 @@ def batch_macro(truth, pred):
 
 
 def paired_comparison(run, samples=500):
-    if not re.fullmatch(r"(?:smoke|development|full)-[0-9]+", run):
+    if not re.fullmatch(r"(?:smoke|development|full)(?:-modern)?-[0-9]+", run):
         raise ValueError("Invalid experiment ID")
-    profile = run.rsplit("-", 1)[0]
+    profile = run.split("-", 1)[0]
     directory = ROOT / "results/predictions" / run
-    candidates = [key for key in ("tfidf", "text", "sequence", "sage", "rgcn", "sage_self", "sage_temporal", "sequence_short") if (directory / f"{key}.json").is_file()]
+    prefix = "modern_" if "-modern-" in run else ""
+    names = ("tfidf", "text", "sequence", "sage", "rgcn", "gat",
+             "sage_self", "sage_temporal", "sequence_short", "gat_self", "gat_reply")
+    candidates = []
+    for key in names:
+        name = f"{prefix}{key}" if key != "tfidf" else key
+        if (directory / f"{name}.json").is_file():
+            candidates.append(name)
     if len(candidates) < 2:
         raise ValueError("At least two exported core predictions are required")
     predictions = {}
@@ -49,15 +56,24 @@ def paired_comparison(run, samples=500):
     vectors = {key: np.array([by_id[key][row["target"]] for row in base], dtype=bool) for key in candidates}
     labels = np.array(list(truth_by_id.values()), dtype=bool)
     observations = defaultdict(list)
+    if prefix:
+        pairs = (("modern_text", "tfidf"), ("modern_sequence", "modern_text"),
+                 ("modern_sage", "modern_sequence"), ("modern_rgcn", "modern_sequence"),
+                 ("modern_gat", "modern_sequence"), ("modern_sage", "modern_text"),
+                 ("modern_rgcn", "modern_text"), ("modern_gat", "modern_text"),
+                 ("modern_gat", "modern_gat_self"), ("modern_gat", "modern_gat_reply"),
+                 ("modern_sage", "modern_sage_self"), ("modern_sage", "modern_sage_temporal"),
+                 ("modern_sequence", "modern_sequence_short"))
+    else:
+        pairs = (("text", "tfidf"), ("sequence", "text"), ("sage", "sequence"), ("rgcn", "sequence"),
+                 ("sage", "text"), ("rgcn", "text"), ("rgcn", "sage"), ("sage", "sage_self"),
+                 ("sage", "sage_temporal"), ("sequence", "sequence_short"))
     for _ in range(samples):
         indices = np.concatenate([cluster_samples[i] for i in rng.integers(len(cluster_samples), size=len(cluster_samples))])
         if np.unique(labels[indices]).size != 2:
             continue
         scores = {key: batch_macro(labels[indices][None, :], vector[indices][None, :])[0]
                   for key, vector in vectors.items()}
-        pairs = (("text", "tfidf"), ("sequence", "text"), ("sage", "sequence"), ("rgcn", "sequence"),
-                 ("sage", "text"), ("rgcn", "text"), ("rgcn", "sage"), ("sage", "sage_self"),
-                 ("sage", "sage_temporal"), ("sequence", "sequence_short"))
         for left, right in pairs:
             if left in scores and right in scores:
                 observations[f"{left}_minus_{right}"].append(scores[left] - scores[right])

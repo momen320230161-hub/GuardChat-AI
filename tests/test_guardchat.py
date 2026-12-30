@@ -91,6 +91,13 @@ class GuardChatTests(unittest.TestCase):
             model = GraphClassifier(kind, 8, 4, structural=True)
             self.assertEqual(tuple(model(*tensors).shape), (2,))
             self.assertTrue(torch.isfinite(model(*tensors)).all())
+        gat = GraphClassifier("gat", 8, 8, heads=2)
+        self.assertEqual(tuple(gat(*tensors).shape), (2,))
+        self.assertTrue(torch.isfinite(gat(*tensors)).all())
+        x, edges, _, _ = graph_tensors([graph], embeddings, "cpu", "dedup")
+        attention = gat.eval().target_attention(x, edges, 2)
+        self.assertEqual({source for source, _ in attention}, {0, 1, 2})
+        self.assertAlmostEqual(sum(weight for _, weight in attention), 1.0, places=5)
 
     def test_observed_ancestor_precedes_recent_fill(self):
         ancestor = Message("root", "thread", "Older reply", "A", 1, split="test")
@@ -142,7 +149,8 @@ class GuardChatTests(unittest.TestCase):
         self.assertEqual(status.status_code, 200)
         if status.json()["run"] == "full-42":
             self.assertEqual({model["id"] for model in status.json()["models"]},
-                             {"tfidf", "text", "sequence", "sage", "rgcn"})
+                             {"tfidf", "text", "sequence", "sage", "rgcn", "modern_text",
+                              "modern_sequence", "modern_sage", "modern_rgcn", "modern_gat"})
         self.assertEqual(client.get("/api/metrics").status_code, 200)
         payload = {"turns": [{"id": "a", "speaker": "A", "text": "Earlier context."},
                              {"id": "b", "speaker": "B", "text": "Contact test@example.org", "reply_to": "a"}],

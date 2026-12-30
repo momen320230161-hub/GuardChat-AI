@@ -23,11 +23,17 @@ from src.data.benchmark import freeze
 from src.data.cad import SPLITS, load_cad, select_targets
 from src.evaluation.metrics import group_interval, slices, summarize, threshold_for
 from src.graphs.causal import Conversations, diagnostics
-from src.models.architectures import ENCODER_ID, ENCODER_REV, MODEL_NAMES, GraphClassifier, encode, graph_tensors, pack_text, text_logits
+from src.models.architectures import (
+    ENCODER_ID, ENCODER_REV, MODERN_ENCODER_ID, MODERN_ENCODER_REV, MODEL_NAMES,
+    GraphClassifier, encode, graph_tensors, pack_text, text_logits,
+)
 from src.security.integrity import ROOT, digest, file_manifest, opaque, verify, write_json
 
 LOG = logging.getLogger("guardchat")
-ENCODER = ROOT / "models/encoder"
+ENCODERS = {
+    "distilbert": (ENCODER_ID, ENCODER_REV, ROOT / "models/encoder"),
+    "modernbert": (MODERN_ENCODER_ID, MODERN_ENCODER_REV, ROOT / "models/encoder-modernbert"),
+}
 
 
 def batches(items, count):
@@ -35,12 +41,14 @@ def batches(items, count):
         yield items[start:start + count]
 
 
-def resolve_encoder():
+def resolve_encoder(family):
+    encoder_id, revision, encoder_path = ENCODERS[family]
     required = ("config.json", "tokenizer.json", "tokenizer_config.json", "model.safetensors")
-    if all((ENCODER / name).is_file() for name in required):
-        return ENCODER
+    if all((encoder_path / name).is_file() for name in required):
+        return encoder_path
     from huggingface_hub import snapshot_download
-    return snapshot_download(ENCODER_ID, revision=ENCODER_REV, local_dir=ENCODER, allow_patterns=[*required, "LICENSE"])
+    return Path(snapshot_download(encoder_id, revision=revision, local_dir=encoder_path,
+                                  allow_patterns=[*required, "LICENSE"]))
 
 
 def set_seed(seed):
@@ -53,7 +61,9 @@ def set_seed(seed):
 def embedding_cache(encoder_path, tokenizer, graphs, config, dataset_hash, device):
     unique = {m.id: m.text for graph in graphs for m in graph.nodes}
     encoder_hash = digest(encoder_path / "model.safetensors")
-    key = opaque(repr(("mean-v1", dataset_hash, file_manifest(encoder_path), config["max_length"], str(device), sorted(unique.items()))))
+    pooling = "cls" if config.get("family") == "modernbert" else "mean"
+    pooling_key = "cls-v1" if pooling == "cls" else "mean-v1"
+    key = opaque(repr((pooling_key, dataset_hash, file_manifest(encoder_path), config["max_length"], str(device), sorted(unique.items()))))
     folder = ROOT / "datasets/processed/embeddings"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{key}.pt"
@@ -66,8 +76,9 @@ def embedding_cache(encoder_path, tokenizer, graphs, config, dataset_hash, devic
     ordered = sorted(unique)
     encoder = AutoModel.from_pretrained(encoder_path, local_files_only=True, use_safetensors=True).to(device).eval()
     size = sum(p.numel() for p in encoder.parameters())
+    embedding_batch = 2 if config.get("family") == "modernbert" else max(8, config["batch"] * 2)
     chunks = [encode(encoder, tokenizer, [unique[key] for key in group], device, config["max_length"])
-              for group in batches(ordered, max(8, config["batch"] * 2))]
+              for group in batches(ordered, embedding_batch)]
     matrix = torch.cat(chunks)
     temp = path.with_suffix(".partial")
     torch.save(matrix, temp)
@@ -75,7 +86,8 @@ def embedding_cache(encoder_path, tokenizer, graphs, config, dataset_hash, devic
     indices = {key: i for i, key in enumerate(ordered)}
     write_json(info_path, {
         "sha256": digest(path), "dataset": dataset_hash, "encoder_sha256": encoder_hash,
-        "pooling": "attention-mask mean", "max_length": config["max_length"], "encoder_parameters": size,
+        "pooling": "CLS" if pooling == "cls" else "attention-mask mean",
+        "max_length": config["max_length"], "encoder_parameters": size,
     })
     return {key: matrix[indices[key]] for key in unique}, size
 
@@ -150,13 +162,16 @@ def fit_neural(model, kind, data, forward, config, checkpoint, resume, device, f
         LOG.info("%s epoch %s/%s validation macro F1 %.4f", kind, epoch + 1, config["epochs"], score[0])
         checkpoint.parent.mkdir(parents=True, exist_ok=True)
         temp = checkpoint.with_suffix(".partial")
-        torch.save({"model": model.state_dict(), "best": best, "best_score": best_score,
-                    "stale": stale, "epoch": epoch + 1, "elapsed": elapsed + perf_counter() - start,
-                    "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(),
-                    "scheduler": scheduler.state_dict() if scheduler is not None else None,
-                    "torch_rng": torch.get_rng_state(), "cuda_rng": torch.cuda.get_rng_state() if use_amp else None,
-                    "fingerprint": fingerprint}, temp)
-        temp.replace(checkpoint)
+        try:
+            torch.save({"model": model.state_dict(), "best": best, "best_score": best_score,
+                        "stale": stale, "epoch": epoch + 1, "elapsed": elapsed + perf_counter() - start,
+                        "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(),
+                        "scheduler": scheduler.state_dict() if scheduler is not None else None,
+                        "torch_rng": torch.get_rng_state(), "cuda_rng": torch.cuda.get_rng_state() if use_amp else None,
+                        "fingerprint": fingerprint}, temp)
+            temp.replace(checkpoint)
+        finally:
+            temp.unlink(missing_ok=True)
     model.load_state_dict(best)
     return elapsed + perf_counter() - start
 
@@ -167,21 +182,37 @@ def predict(model, forward, graphs, batch):
     return torch.cat([forward(model, group).float().sigmoid().cpu() for group in batches(graphs, batch)]).numpy()
 
 
-def variants(ablate):
-    yield from ((name, name, {}) for name in MODEL_NAMES)
+def variants(ablate, family):
+    if family == "distilbert":
+        yield from ((name, name, {}) for name in ("tfidf", "text", "sequence", "sage", "rgcn"))
+    else:
+        yield "tfidf", "tfidf", {}
+        yield "modern_text", "text", {}
+        yield "modern_sequence", "sequence", {}
+        yield "modern_sage", "sage", {}
+        yield "modern_rgcn", "rgcn", {}
+        yield "modern_gat", "gat", {}
     if ablate:
-        yield "sage_self", "sage", {"edge_mode": "empty"}
-        yield "sage_temporal", "sage", {"edge_mode": "temporal"}
-        yield "rgcn_structure", "rgcn", {"structural": True}
-        yield "sage_unweighted", "sage", {"weighted": False}
-        yield "sequence_short", "sequence", {"window": 2}
+        prefix = "modern_" if family == "modernbert" else ""
+        yield f"{prefix}sage_self", "sage", {"edge_mode": "empty"}
+        yield f"{prefix}sage_temporal", "sage", {"edge_mode": "temporal"}
+        yield f"{prefix}rgcn_structure", "rgcn", {"structural": True}
+        yield f"{prefix}sage_unweighted", "sage", {"weighted": False}
+        yield f"{prefix}sequence_short", "sequence", {"window": 2}
+        if family == "modernbert":
+            yield "modern_gat_self", "gat", {"edge_mode": "empty"}
+            yield "modern_gat_reply", "gat", {"edge_mode": "reply"}
 
 
 def run(profile="smoke", seed=42, resume=False, ablate=False, device="auto", batch=None, epochs=None, only=None,
-        checkpoint_dir=None):
+        checkpoint_dir=None, family="distilbert"):
+    if family not in ENCODERS:
+        raise ValueError(f"Unsupported encoder family: {family}")
     set_seed(seed)
     settings = json.loads((ROOT / "configs/profiles.json").read_text(encoding="utf-8"))[profile]
     settings.update(seed=seed, amp=True, weighted=True, structural=False, edge_mode="real")
+    if family == "modernbert":
+        settings.update(family=family, batch=1, accumulate=16, heads=8, gat_dropout=0.4)
     if batch:
         settings["batch"] = batch
     if epochs:
@@ -200,13 +231,18 @@ def run(profile="smoke", seed=42, resume=False, ablate=False, device="auto", bat
     conversations = Conversations(messages)
     standard_graphs = {split: [conversations.prefix(t, settings["window"]) for t in targets[split]] for split in SPLITS}
     split_counts = {split: dict(Counter(str(m.label) for m in targets[split])) for split in SPLITS}
-    run_name = f"{profile}-{seed}"
+    run_name = f"{profile}-{seed}" if family == "distilbert" else f"{profile}-modern-{seed}"
     metrics_path = ROOT / f"results/metrics/{run_name}.json"
     run_assets = ROOT / "models" / run_name
     checkpoint_root = (Path(checkpoint_dir) if checkpoint_dir is not None else ROOT / "checkpoints") / run_name
-    run_signature = opaque(repr((settings, benchmark_hash, str(device), torch.__version__, sklearn.__version__)))
+    encoder_id, encoder_revision, _ = ENCODERS[family]
+    run_signature = (opaque(repr((settings, benchmark_hash, str(device), torch.__version__, sklearn.__version__)))
+                     if family == "distilbert" else
+                     opaque(repr((settings, benchmark_hash, encoder_id, encoder_revision,
+                                  str(device), torch.__version__, sklearn.__version__))))
     report = {
-        "profile": profile, "seed": seed, "configuration": settings, "run_signature": run_signature,
+        "profile": profile, "seed": seed, "family": family, "encoder": encoder_id,
+        "encoder_revision": encoder_revision, "configuration": settings, "run_signature": run_signature,
         "dataset_sha256": data_hash, "benchmark_sha256": benchmark_hash, "target_counts": split_counts, "device": str(device),
         "hardware": torch.cuda.get_device_name() if device.type == "cuda" else platform.processor(),
         "software": {"python": platform.python_version(), "torch": torch.__version__, "sklearn": sklearn.__version__},
@@ -219,12 +255,13 @@ def run(profile="smoke", seed=42, resume=False, ablate=False, device="auto", bat
         elif only:
             raise ValueError("A partial run requires the same configuration as the existing run")
     tokenizer = encoder_path = embeddings = None
-    text_checkpoint = run_assets / "text"
-    for name, kind, overrides in variants(ablate):
+    text_checkpoint = run_assets / ("modern_text" if family == "modernbert" else "text")
+    encoder_path = ENCODERS[family][2]
+    for name, kind, overrides in variants(ablate, family):
         if only and name not in only:
             continue
         config = {**settings, **overrides}
-        if kind in {"sage", "rgcn"}:
+        if kind in {"sage", "rgcn", "gat"}:
             config["epochs"] = settings["graph_epochs"]
             config["batch"] = 32
             config["accumulate"] = 1
@@ -261,11 +298,15 @@ def run(profile="smoke", seed=42, resume=False, ablate=False, device="auto", bat
             })
         else:
             if tokenizer is None:
-                encoder_path = resolve_encoder()
+                encoder_path = resolve_encoder(family)
                 tokenizer = AutoTokenizer.from_pretrained(encoder_path, local_files_only=True)
             if kind in {"text", "sequence"}:
+                kwargs = {"attn_implementation": "sdpa"} if family == "modernbert" else {}
                 model = AutoModelForSequenceClassification.from_pretrained(
-                    encoder_path, num_labels=1, local_files_only=True, use_safetensors=True).to(device)
+                    encoder_path, num_labels=1, local_files_only=True, use_safetensors=True,
+                    **kwargs).to(device)
+                if family == "modernbert":
+                    model.gradient_checkpointing_enable()
                 def forward(model, group):
                     return text_logits(model, pack_text(tokenizer, group, config["max_length"], kind == "sequence", config["context_length"]).to(device))
             else:
@@ -277,16 +318,18 @@ def run(profile="smoke", seed=42, resume=False, ablate=False, device="auto", bat
                     text_tokenizer = AutoTokenizer.from_pretrained(text_checkpoint, local_files_only=True)
                     embeddings, encoder_parameters = embedding_cache(
                         text_checkpoint, text_tokenizer, [g for split in SPLITS for g in standard_graphs[split]],
-                        config, data_hash, device)
+                        {**config, "family": family}, data_hash, device)
                     report["embedding_encoder_parameters"] = encoder_parameters
                 else:
                     encoder_parameters = report["embedding_encoder_parameters"]
                 model = GraphClassifier(kind, len(next(iter(embeddings.values()))), config["hidden"],
-                                        config["structural"]).to(device)
+                                        config["structural"], config.get("heads", 8),
+                                        config.get("gat_dropout", 0.4)).to(device)
                 def forward(model, group):
-                    edge_mode = "dedup" if kind == "sage" and config["edge_mode"] == "real" else config["edge_mode"]
+                    edge_mode = "dedup" if kind in {"sage", "gat"} and config["edge_mode"] == "real" else config["edge_mode"]
                     return model(*graph_tensors(group, embeddings, device, edge_mode))
-            fingerprint = opaque(repr((config, name, run_signature, file_manifest(text_checkpoint if kind in {"sage", "rgcn"} else ENCODER))))
+            feature_path = text_checkpoint if kind in {"sage", "rgcn", "gat"} else encoder_path
+            fingerprint = opaque(repr((config, name, run_signature, file_manifest(feature_path))))
             train_time = fit_neural(model, kind, data, forward, config, checkpoint_root / f"{name}.pt",
                                     resume, device, fingerprint)
             parameters = sum(p.numel() for p in model.parameters())
@@ -304,8 +347,8 @@ def run(profile="smoke", seed=42, resume=False, ablate=False, device="auto", bat
         provenance = {"kind": kind, "variant": name, "profile": profile, "seed": seed, "threshold": threshold,
                       "config": config, "dataset_sha256": data_hash, "run_signature": run_signature,
                       "benchmark_sha256": benchmark_hash,
-                      **({"encoder": ENCODER_ID, "encoder_revision": ENCODER_REV,
-                          "encoder_files": file_manifest(text_checkpoint if kind in {"sage", "rgcn"} else ENCODER)} if kind != "tfidf" else {})}
+                      **({"encoder": encoder_id, "encoder_revision": encoder_revision,
+                          "encoder_files": file_manifest(text_checkpoint if kind in {"sage", "rgcn", "gat"} else encoder_path)} if kind != "tfidf" else {})}
         write_json(output / "model.json", provenance)
         write_json(output / "manifest.json", {"files": file_manifest(output)})
         # Measure the exported online path, including graph encoder work, after one warmup.
@@ -366,6 +409,7 @@ if __name__ == "__main__":
     parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     parser.add_argument("--batch", type=int)
     parser.add_argument("--epochs", type=int)
+    parser.add_argument("--family", choices=sorted(ENCODERS), default="distilbert")
     parser.add_argument("--only", nargs="+")
     parser.add_argument("--checkpoint-dir", type=Path, help="Root for training resume states, organized by run ID")
     run(**vars(parser.parse_args()))
