@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{graphicx,tabularx,hyperref}
+\title{GuardChat AI: Context-Aware Hate Speech Detection Using Transformer-Based Language Models and Graph Neural Networks}
+\author{GuardChat AI Research Project}
+\date{}
+\begin{document}
+\maketitle
+\section*{Abstract}
+GuardChat AI evaluates whether causal conversation graphs improve identity-directed abuse detection on the Contextual Abuse Dataset (CAD). Matched comparisons use a sparse logistic baseline, two DistilBERT classifiers, GraphSAGE and a relational graph convolutional network. The complete full-42 comparison evaluated 5,221 shared held-out messages. DistilBERT + GraphSAGE obtained the highest observed macro F1 (0.681). A local moderation workspace exposes model scores, contextual evidence and human-review decisions.
+
+\section*{I. Research question}
+CAD annotates abuse in conversation [1, 8]. Prior work evaluates graph-based conversational modeling \cite{nouri2025}. We test whether past conversational structure adds predictive information beyond the current message and sequential history under a fixed causal protocol.
+
+\section*{II. Corpus and eligibility}
+The ConvoKit CAD corpus contains 26,550 utterances. The benchmark retains official conversation splits. Text is Unicode-normalized, whitespace-normalized and redacted for common contact patterns. One copy of each matching text survives with test, validation and train priority. The binary outcome marks messages annotated as identity-directed abuse. Other valid CAD labels form the negative class. The published manifest identifies each record and its context. The pinned release is ConvoKit contextual-abuse v0.
+
+\noindent\textbf{Benchmark class support}\par
+\begin{tabularx}{\linewidth}{XXX}
+Partition & Eligible messages & Positive labels\\
+train & 13273 & 1223\\
+dev & 4381 & 377\\
+test & 5221 & 480\\
+\end{tabularx}
+\par\medskip
+A post-freeze lexical check found 48 cross-partition pairs at word-trigram Jaccard 0.85 or above among 17,967 messages. The frozen partitions retain these cases. Paraphrases and short messages require a different audit.
+
+\section*{III. Models and causality}
+The sparse baseline combines word and character TF-IDF. Both neural text branches start from one DistilBERT release \cite{sanh2019}. The sequential branch packs up to eight earlier messages with an explicit target budget. For each prefix, observed reply ancestors have priority, and recent earlier turns fill remaining slots. Timestamp ties and absent parents provide no inferred causal links.
+
+Both GNNs consume the same attention-mask mean embeddings from the frozen text-only checkpoint. GraphSAGE aggregates adjacent message vectors \cite{hamilton2017}. R-GCN assigns relation-specific weights to earlier-to-later replies, temporal neighbors and within-thread speaker history \cite{schlichtkrull2018}. Each model uses two graph layers, with a single message-node classification head. The edge-free control removes message passing while retaining the target representation and classifier architecture.
+
+\section*{IV. Evaluation and results}
+Weights and thresholds were selected using validation macro F1 and positive recall. The test scorer verifies record IDs, gold labels and the frozen benchmark digest. Latency measures warm batch-one model inference, including causal prefix construction.
+
+\noindent\textbf{full-42 CAD test metrics (5/5 core models exported)}\par
+\begin{tabularx}{\linewidth}{Xrrrrrr}
+Model & N & Macro F1 & AP & Recall & FPR & p95 ms\\
+TF-IDF + logistic regression & 5221 & 0.624 & 0.310 & 0.244 & 0.037 & 3.3\\
+Text-only DistilBERT & 5221 & 0.680 & 0.406 & 0.350 & 0.036 & 7.8\\
+Sequential DistilBERT & 5221 & 0.619 & 0.285 & 0.348 & 0.086 & 59.2\\
+DistilBERT + GraphSAGE & 5221 & 0.681 & 0.388 & 0.402 & 0.052 & 94.2\\
+DistilBERT + R-GCN & 5221 & 0.672 & 0.354 & 0.344 & 0.040 & 80.5\\
+\end{tabularx}
+\par\medskip
+\noindent\textbf{development-42 CAD test metrics (5/5 core models exported)}\par
+\begin{tabularx}{\linewidth}{Xrrrrrr}
+Model & N & Macro F1 & AP & Recall & FPR & p95 ms\\
+TF-IDF + logistic regression & 600 & 0.628 & 0.257 & 0.345 & 0.077 & 2.3\\
+Text-only DistilBERT & 600 & 0.626 & 0.282 & 0.327 & 0.072 & 7.3\\
+Sequential DistilBERT & 600 & 0.534 & 0.203 & 0.073 & 0.015 & 9.9\\
+DistilBERT + GraphSAGE & 600 & 0.636 & 0.287 & 0.327 & 0.062 & 38.3\\
+DistilBERT + R-GCN & 600 & 0.607 & 0.285 & 0.273 & 0.066 & 43.0\\
+\end{tabularx}
+\par\medskip
+\noindent\textbf{smoke-42 CAD test metrics (5/5 core models exported)}\par
+\begin{tabularx}{\linewidth}{Xrrrrrr}
+Model & N & Macro F1 & AP & Recall & FPR & p95 ms\\
+TF-IDF + logistic regression & 110 & 0.579 & 0.171 & 0.300 & 0.110 & 8.0\\
+Text-only DistilBERT & 110 & 0.476 & 0.099 & 0.000 & 0.000 & 14.0\\
+Sequential DistilBERT & 110 & 0.476 & 0.095 & 0.000 & 0.000 & 12.3\\
+DistilBERT + GraphSAGE & 110 & 0.447 & 0.093 & 0.000 & 0.110 & 78.2\\
+DistilBERT + R-GCN & 110 & 0.458 & 0.072 & 0.000 & 0.070 & 81.0\\
+\end{tabularx}
+\par\medskip
+\begin{center}
+\includegraphics[width=.94\linewidth]{../../results/figures/full-42_comparison.png}
+Figure 1. Measured CAD macro F1 and AP on full-42.
+\end{center}
+\noindent\textbf{Paired conversation bootstrap differences}\par
+\begin{tabularx}{\linewidth}{XXX}
+Comparison & F1 delta & 95\% interval\\
+text minus tfidf & +0.056 & +0.030 to +0.080\\
+sequence minus text & -0.061 & -0.083 to -0.040\\
+sage minus sequence & +0.062 & +0.043 to +0.084\\
+rgcn minus sequence & +0.052 & +0.032 to +0.075\\
+sage minus text & +0.001 & -0.013 to +0.016\\
+rgcn minus text & -0.008 & -0.025 to +0.006\\
+rgcn minus sage & -0.010 & -0.023 to +0.002\\
+sage minus sage\_self & +0.001 & -0.014 to +0.012\\
+\end{tabularx}
+\par\medskip
+Sequential DistilBERT minus Text-only DistilBERT changed macro F1 by -0.061. The interval excludes zero under the paired bootstrap.
+
+DistilBERT + GraphSAGE minus Text-only DistilBERT changed macro F1 by +0.001. The interval includes zero.
+
+DistilBERT + R-GCN minus Text-only DistilBERT changed macro F1 by -0.008. The interval includes zero.
+
+DistilBERT + GraphSAGE minus edge-free GraphSAGE changed macro F1 by +0.001. The interval includes zero.
+
+The source corpus has 9,700 missing-parent references. In the eligible test partition, 424 targets have no incoming graph edge. Frozen embeddings, token budgets and observed graph reachability limit attribution of differences solely to graph topology.
+
+\section*{V. Robustness and explanation}
+On 3,728 HateCheck cases, the text classifier from full-42 obtained 56.3\% functional pass rate. Its CAD validation threshold was applied unchanged. Cases are single texts with no conversational metadata \cite{rottger2021}.
+
+Selected functional pass rates were 59.5\% for neutral identity mentions (126 cases), 43.9\% for positive identity mentions (189 cases), 64.2\% for quoted counter speech (173 cases), 53.2\% for counter speech by reference (141 cases). These are annotated non-hate cases.
+
+A separate three-class HateXplain classifier obtained macro F1 0.655. Its mean top-k rationale overlap was 0.626 over 1,141 evaluation cases \cite{mathew2021}.
+
+CAD error slices include counter speech, slurs, a quotation-punctuation proxy and contextual annotations. Span masking and relation deletion expose score sensitivity to individual input changes. The aggregate results retain support counts because rare categories can yield unstable rates.
+
+\section*{VI. Deployment and limitations}
+The local prototype verifies artifact checksums and reads model weights from safetensors. Conversational data are kept in the current browser tab. Reset and inactivity clear the session. Pattern redaction covers common identifiers. Review decisions remain with the operator. The Civil Comments threat score uses its own trained classifier and evaluation partition. Jigsaw requires authorized access \cite{jigsaw}. The Reddit-to-chat domain shift and independent benchmark replication remain open.
+
+\section*{VII. Conclusion}
+The largest complete comparison uses 5,221 held-out CAD messages. The measured differences and paired intervals characterize this corpus and model family. A second implementation can reuse the exact IDs, ground-truth labels and context records to test replication independently.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

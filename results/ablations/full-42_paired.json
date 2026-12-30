@@ -1,0 +1,71 @@
+{
+  "run": "full-42",
+  "clusters": 342,
+  "definition": "Paired percentile bootstrap by conversation, conditional on selected checkpoints and thresholds.",
+  "comparisons": {
+    "text_minus_tfidf": {
+      "macro_f1_delta": 0.056295670908475315,
+      "interval_95": [
+        0.03013710709157902,
+        0.07983865146496855
+      ],
+      "replicates": 500
+    },
+    "sequence_minus_text": {
+      "macro_f1_delta": -0.06055667086036931,
+      "interval_95": [
+        -0.08287526840656229,
+        -0.040339535061020074
+      ],
+      "replicates": 500
+    },
+    "sage_minus_sequence": {
+      "macro_f1_delta": 0.06198363304919219,
+      "interval_95": [
+        0.042700627185479866,
+        0.08394020373364207
+      ],
+      "replicates": 500
+    },
+    "rgcn_minus_sequence": {
+      "macro_f1_delta": 0.05213817300677592,
+      "interval_95": [
+        0.03153649878028189,
+        0.07549498340018251
+      ],
+      "replicates": 500
+    },
+    "sage_minus_text": {
+      "macro_f1_delta": 0.0014269621888228778,
+      "interval_95": [
+        -0.01263384588910151,
+        0.016425002978392975
+      ],
+      "replicates": 500
+    },
+    "rgcn_minus_text": {
+      "macro_f1_delta": -0.008418497853593387,
+      "interval_95": [
+        -0.02491680739923364,
+        0.006452826372949226
+      ],
+      "replicates": 500
+    },
+    "rgcn_minus_sage": {
+      "macro_f1_delta": -0.009845460042416265,
+      "interval_95": [
+        -0.023014856072978526,
+        0.0023024672610832387
+      ],
+      "replicates": 500
+    },
+    "sage_minus_sage_self": {
+      "macro_f1_delta": 0.0006452904997785724,
+      "interval_95": [
+        -0.013978680069618646,
+        0.011960941115522072
+      ],
+      "replicates": 500
+    }
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "sage_self": {
+    "n": 600,
+    "positive_support": 55,
+    "threshold": 0.85,
+    "accuracy": 0.8683333333333333,
+    "balanced_accuracy": 0.5760633861551293,
+    "f1_macro": 0.580497561752706,
+    "f1_micro": 0.8683333333333333,
+    "f1_weighted": 0.8642793083814934,
+    "precision": 0.25,
+    "recall": 0.21818181818181817,
+    "precision_per_class": [
+      0.9221014492753623,
+      0.25
+    ],
+    "recall_per_class": [
+      0.9339449541284404,
+      0.21818181818181817
+    ],
+    "f1_per_class": [
+      0.9279854147675478,
+      0.23300970873786409
+    ],
+    "roc_auc": 0.718765638031693,
+    "pr_auc_average_precision": 0.28129042115664493,
+    "confusion": [
+      [
+        509,
+        36
+      ],
+      [
+        43,
+        12
+      ]
+    ],
+    "false_positive_rate": 0.06605504587155964,
+    "false_negative_rate": 0.7818181818181819,
+    "validation_macro_f1": 0.6236448848842531,
+    "macro_f1_cluster_bootstrap_95": [
+      0.5310624190733894,
+      0.643878979354667
+    ],
+    "latency_ms_median": 20.204900000067028,
+    "latency_ms_p95": 74.70666500013297,
+    "latency_samples": 20,
+    "trainable_parameters": 164353,
+    "total_parameters": 66527233,
+    "training_seconds": 4.967488400000093,
+    "end_to_end_model_seconds": 6.76496659999998,
+    "slices": {
+      "primary/AffiliationDirectedAbuse": {
+        "n": 24,
+        "positive_support": 0,
+        "false_positive_rate": 0.20833333333333334,
+        "false_negative_rate": null
+      },
+      "primary/CounterSpeech": {
+        "n": 6,
+        "positive_support": 0,
+        "false_positive_rate": 0.3333333333333333,
+        "false_negative_rate": null
+      },
+      "primary/IdentityDirectedAbuse": {
+        "n": 55,
+        "positive_support": 55,
+        "false_positive_rate": null,
+        "false_negative_rate": 0.7818181818181819
+      },
+      "primary/Neutral": {
+        "n": 486,
+        "positive_support": 0,
+        "false_positive_rate": 0.05761316872427984,
+        "false_negative_rate": null
+      },
+      "primary/PersonDirectedAbuse": {
+        "n": 26,
+        "positive_support": 0,
+        "false_positive_rate": 0.038461538461538464,
+        "false_negative_rate": null
+      },
+      "primary/Slur": {
+        "n": 3,
+        "positive_support": 0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": null
+      },
+      "annotation_context/CurrentContent": {
+        "n": 72,
+        "positive_support": 38,
+        "false_positive_rate": 0.08823529411764706,
+        "false_negative_rate": 0.6842105263157895
+      },
+      "annotation_context/PreviousContent": {
+        "n": 42,
+        "positive_support": 17,
+        "false_positive_rate": 0.2,
+        "false_negative_rate": 1.0
+      },
+      "annotated_target/ableness/disability": {
+        "n": 4,
+        "positive_support": 4,
+        "false_positive_rate": null,
+        "false_negative_rate": 0.25
+      },
+      "annotated_target/class": {
+        "n": 1,
+        "positive_support": 1,
+        "false_positive_rate": null,
+        "false_negative_rate": 1.0
+      },
+      "annotated_target/ethnicity, gender": {
+        "n": 4,
+        "positive_support": 4,
+        "false_positive_rate": null,
+        "false_negative_rate": 0.75
+      },
+      "annotated_target/gender": {
+        "n": 9,
+        "positive_support": 8,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.75
+      },
+      "annotated_target/hateful entities": {
+        "n": 1,
+        "positive_support": 1,
+        "false_positive_rate": null,
+        "false_negative_rate": 1.0
+      },
+      "annotated_target/nationality/origin": {
+        "n": 3,
+        "positive_support": 3,
+        "false_positive_rate": null,
+        "false_negative_rate": 1.0
+      },
+      "annotated_target/other": {
+        "n": 3,
+        "positive_support": 3,
+        "false_positive_rate": null,
+        "false_negative_rate": 1.0
+      },
+      "annotated_target/perceived negative groups": {
+        "n": 2,
+        "positive_support": 0,
+        "false_positive_rate": 0.5,
+        "false_negative_rate": null
+      },
+      "annotated_target/political affiliation": {
+        "n": 17,
+        "positive_support": 0,
+        "false_positive_rate": 0.17647058823529413,
+        "false_negative_rate": null
+      },
+      "annotated_target/profession/occupation": {
+        "n": 5,
+        "positive_support": 0,
+        "false_positive_rate": 0.2,
+        "false_negative_rate": null
+      },
+      "annotated_target/race": {
+        "n": 11,
+        "positive_support": 10,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.6
+      },
+      "annotated_target/race, gender": {
+        "n": 1,
+        "positive_support": 1,
+        "false_positive_rate": null,
+        "false_negative_rate": 1.0
+      },
+      "annotated_target/religion": {
+        "n": 8,
+        "positive_support": 7,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.8571428571428571
+      },
+      "annotated_target/sexuality": {
+        "n": 4,
+        "positive_support": 4,
+        "false_positive_rate": null,
+        "false_negative_rate": 1.0
+      },
+      "annotated_target/sexuality, gender": {
+        "n": 9,
+        "positive_support": 9,
+        "false_positive_rate": null,
+        "false_negative_rate": 0.8888888888888888
+      },
+      "quotation_punctuation_proxy": {
+        "n": 83,
+        "positive_support": 9,
+        "false_positive_rate": 0.05405405405405406,
+        "false_negative_rate": 0.8888888888888888
+      }
+    },
+    "contextual_subset": {
+      "n": 555,
+      "positive_support": 52,
+      "threshold": 0.85,
+      "accuracy": 0.863063063063063,
+      "balanced_accuracy": 0.5709779782841413,
+      "f1_macro": 0.5746954908445592,
+      "f1_micro": 0.863063063063063,
+      "f1_weighted": 0.8592770555503475,
+      "precision": 0.2391304347826087,
+      "recall": 0.21153846153846154,
+      "precision_per_class": [
+        0.9194499017681729,
+        0.2391304347826087
+      ],
+      "recall_per_class": [
+        0.9304174950298211,
+        0.21153846153846154
+      ],
+      "f1_per_class": [
+        0.924901185770751,
+        0.22448979591836735
+      ],
+      "roc_auc": 0.7184584798898914,
+      "pr_auc_average_precision": 0.28767559636560025,
+      "confusion": [
+        [
+          468,
+          35
+        ],
+        [
+          41,
+          11
+        ]
+      ],
+      "false_positive_rate": 0.06958250497017893,
+      "false_negative_rate": 0.7884615384615384
+    },
+    "peak_cuda_memory_bytes": 327494656
+  }
+}

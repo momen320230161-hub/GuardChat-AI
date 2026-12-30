@@ -1,0 +1,6 @@
+PASS development-42: 6 artifacts, 600 matched test targets
+PASS full-42: 6 artifacts, 5221 matched test targets
+PASS smoke-42: 10 artifacts, 110 matched test targets
+PASS smoke-43: 5 artifacts, 110 matched test targets
+PASS Civil Comments threat artifact and four raw shards, 95962 holdout rows
+PASS HateXplain inference weights and 1918 holdout rows

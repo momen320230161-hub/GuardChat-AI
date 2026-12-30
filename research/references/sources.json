@@ -1,0 +1,72 @@
+[
+  {
+    "key": "vidgen2021",
+    "authors": "Bertie Vidgen, Dong Nguyen, Helen Margetts, Patricia Rossini, and Rebekah Tromble",
+    "title": "Introducing CAD: the Contextual Abuse Dataset",
+    "venue": "NAACL-HLT",
+    "year": 2021,
+    "url": "https://aclanthology.org/2021.naacl-main.182/"
+  },
+  {
+    "key": "sanh2019",
+    "authors": "Victor Sanh, Lysandre Debut, Julien Chaumond, and Thomas Wolf",
+    "title": "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter",
+    "venue": "arXiv preprint",
+    "year": 2019,
+    "url": "https://arxiv.org/abs/1910.01108"
+  },
+  {
+    "key": "hamilton2017",
+    "authors": "William L. Hamilton, Rex Ying, and Jure Leskovec",
+    "title": "Inductive Representation Learning on Large Graphs",
+    "venue": "NeurIPS",
+    "year": 2017,
+    "url": "https://arxiv.org/abs/1706.02216"
+  },
+  {
+    "key": "schlichtkrull2018",
+    "authors": "Michael Schlichtkrull, Thomas N. Kipf, Peter Bloem, Rianne van den Berg, Ivan Titov, and Max Welling",
+    "title": "Modeling Relational Data with Graph Convolutional Networks",
+    "venue": "ESWC",
+    "year": 2018,
+    "url": "https://arxiv.org/abs/1703.06103"
+  },
+  {
+    "key": "nouri2025",
+    "authors": "Celia Nouri, Jean-Philippe Cointet, and Chloe Clavel",
+    "title": "Graphically Speaking: Unmasking Abuse in Social Media with Conversation Insights",
+    "venue": "ACL",
+    "year": 2025,
+    "url": "https://aclanthology.org/2025.acl-long.894/"
+  },
+  {
+    "key": "mathew2021",
+    "authors": "Binny Mathew, Punyajoy Saha, Seid Muhie Yimam, Chris Biemann, Pawan Goyal, and Animesh Mukherjee",
+    "title": "HateXplain: A Benchmark Dataset for Explainable Hate Speech Detection",
+    "venue": "AAAI",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2012.10289"
+  },
+  {
+    "key": "rottger2021",
+    "authors": "Paul Rottger, Bertie Vidgen, Dong Nguyen, Zeerak Waseem, Helen Margetts, and Janet Pierrehumbert",
+    "title": "HateCheck: Functional Tests for Hate Speech Detection Models",
+    "venue": "ACL-IJCNLP",
+    "year": 2021,
+    "url": "https://aclanthology.org/2021.acl-long.4/"
+  },
+  {
+    "key": "convokit",
+    "authors": "Cornell ConvoKit",
+    "title": "Contextual Abuse Dataset (CAD) Corpus",
+    "venue": "ConvoKit 5.0 documentation",
+    "url": "https://convokit.cornell.edu/documentation/cad.html"
+  },
+  {
+    "key": "jigsaw",
+    "authors": "Jigsaw and Conversation AI",
+    "title": "Toxic Comment Classification Challenge",
+    "venue": "Kaggle competition",
+    "url": "https://www.kaggle.com/competitions/jigsaw-toxic-comment-classification-challenge/data"
+  }
+]

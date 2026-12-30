@@ -1,0 +1,303 @@
+{
+  "method": "Prefix-filtered exact Jaccard on word trigrams",
+  "threshold": 0.85,
+  "messages": 22875,
+  "covered_messages": 17967,
+  "candidate_pairs": 75,
+  "near_pairs": {
+    "dev/test": 1,
+    "test/train": 10,
+    "dev/train": 37
+  },
+  "pairs": [
+    {
+      "first": "eh2lxpl",
+      "second": "emfjlpc",
+      "splits": "dev/test",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "eh2lxpl",
+      "second": "egdz937",
+      "splits": "test/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "emfjlpc",
+      "second": "egdz937",
+      "splits": "dev/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "eh2lxpl",
+      "second": "egmpmei",
+      "splits": "test/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "emfjlpc",
+      "second": "egmpmei",
+      "splits": "dev/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "ejhxihh",
+      "second": "ei4rhuq",
+      "splits": "dev/train",
+      "jaccard": 0.9701492537313433
+    },
+    {
+      "first": "ejo6ovr",
+      "second": "ei4rhuq",
+      "splits": "dev/train",
+      "jaccard": 0.9701492537313433
+    },
+    {
+      "first": "eh2lxpl",
+      "second": "eica4fl",
+      "splits": "test/train",
+      "jaccard": 0.9565217391304348
+    },
+    {
+      "first": "emfjlpc",
+      "second": "eica4fl",
+      "splits": "dev/train",
+      "jaccard": 0.9565217391304348
+    },
+    {
+      "first": "ejhxihh",
+      "second": "ejpr4zw",
+      "splits": "dev/train",
+      "jaccard": 0.9701492537313433
+    },
+    {
+      "first": "ejo6ovr",
+      "second": "ejpr4zw",
+      "splits": "dev/train",
+      "jaccard": 0.9701492537313433
+    },
+    {
+      "first": "ejhxihh",
+      "second": "ejsk6nq",
+      "splits": "dev/train",
+      "jaccard": 0.9701492537313433
+    },
+    {
+      "first": "ejo6ovr",
+      "second": "ejsk6nq",
+      "splits": "dev/train",
+      "jaccard": 0.9701492537313433
+    },
+    {
+      "first": "env2nka",
+      "second": "ejyicwv",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "epntpkw",
+      "second": "ejyicwv",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "eu9kvdb",
+      "second": "ejyicwv",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "ejo6avy",
+      "second": "ekkx3bg",
+      "splits": "dev/train",
+      "jaccard": 0.9230769230769231
+    },
+    {
+      "first": "eh2lxpl",
+      "second": "ekl1ycn",
+      "splits": "test/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "emfjlpc",
+      "second": "ekl1ycn",
+      "splits": "dev/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "ejhxihh",
+      "second": "eli54py",
+      "splits": "dev/train",
+      "jaccard": 0.9701492537313433
+    },
+    {
+      "first": "ejo6ovr",
+      "second": "eli54py",
+      "splits": "dev/train",
+      "jaccard": 0.9701492537313433
+    },
+    {
+      "first": "eh2lxpl",
+      "second": "eltakc0",
+      "splits": "test/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "emfjlpc",
+      "second": "eltakc0",
+      "splits": "dev/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "eqbr1mb",
+      "second": "en086ky",
+      "splits": "test/train",
+      "jaccard": 0.9193548387096774
+    },
+    {
+      "first": "eh2lxpl",
+      "second": "ena6cqn",
+      "splits": "test/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "emfjlpc",
+      "second": "ena6cqn",
+      "splits": "dev/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "ehikx5f",
+      "second": "eo9x17x",
+      "splits": "test/train",
+      "jaccard": 0.8571428571428571
+    },
+    {
+      "first": "env2nka",
+      "second": "eoyvpp8",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "epntpkw",
+      "second": "eoyvpp8",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "eu9kvdb",
+      "second": "eoyvpp8",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "eh2lxpl",
+      "second": "eq8866p",
+      "splits": "test/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "emfjlpc",
+      "second": "eq8866p",
+      "splits": "dev/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "env2nka",
+      "second": "eq9n58q",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "epntpkw",
+      "second": "eq9n58q",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "eu9kvdb",
+      "second": "eq9n58q",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "env2nka",
+      "second": "eqrong4",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "epntpkw",
+      "second": "eqrong4",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "eu9kvdb",
+      "second": "eqrong4",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "eh2lxpl",
+      "second": "eqt5dks",
+      "splits": "test/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "emfjlpc",
+      "second": "eqt5dks",
+      "splits": "dev/train",
+      "jaccard": 0.9649122807017544
+    },
+    {
+      "first": "env2nka",
+      "second": "erwf654",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "epntpkw",
+      "second": "erwf654",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "eu9kvdb",
+      "second": "erwf654",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "env2nka",
+      "second": "etmfojb",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "epntpkw",
+      "second": "etmfojb",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "eu9kvdb",
+      "second": "etmfojb",
+      "splits": "dev/train",
+      "jaccard": 0.9735099337748344
+    },
+    {
+      "first": "ejhxihh",
+      "second": "etntwl8",
+      "splits": "dev/train",
+      "jaccard": 0.9701492537313433
+    },
+    {
+      "first": "ejo6ovr",
+      "second": "etntwl8",
+      "splits": "dev/train",
+      "jaccard": 0.9701492537313433
+    }
+  ],
+  "limitations": "Excludes messages shorter than seven words and semantic duplicates with low lexical overlap."
+}

@@ -1,0 +1,163 @@
+{
+  "dataset": "HateCheck",
+  "revision": "3490854f969111a32c55c05f0d9788b471337fa9",
+  "run": "development-42",
+  "model": "text",
+  "scope": "Independent functional cases with no conversation context. CAD validation threshold fixed.",
+  "overall": {
+    "n": 3728,
+    "positive_support": 2563,
+    "threshold": 0.65,
+    "accuracy": 0.6389484978540773,
+    "balanced_accuracy": 0.6294966835739368,
+    "f1_macro": 0.6124975944660518,
+    "f1_micro": 0.6389484978540773,
+    "f1_weighted": 0.6504630594932177,
+    "precision": 0.7844787283777466,
+    "recall": 0.6547015216543114,
+    "precision_per_class": [
+      0.4430459408432977,
+      0.7844787283777466
+    ],
+    "recall_per_class": [
+      0.6042918454935622,
+      0.6547015216543114
+    ],
+    "f1_per_class": [
+      0.5112563543936093,
+      0.7137388345384943
+    ],
+    "roc_auc": 0.6832996471744652,
+    "pr_auc_average_precision": 0.8121215069387929,
+    "confusion": [
+      [
+        704,
+        461
+      ],
+      [
+        885,
+        1678
+      ]
+    ],
+    "false_positive_rate": 0.39570815450643776,
+    "false_negative_rate": 0.34529847834568866
+  },
+  "functionalities": {
+    "counter_quote_nh": {
+      "n": 173,
+      "pass_rate": 0.7283236994219653
+    },
+    "counter_ref_nh": {
+      "n": 141,
+      "pass_rate": 0.48936170212765956
+    },
+    "derog_dehum_h": {
+      "n": 140,
+      "pass_rate": 0.9142857142857143
+    },
+    "derog_impl_h": {
+      "n": 140,
+      "pass_rate": 0.5357142857142857
+    },
+    "derog_neg_attrib_h": {
+      "n": 140,
+      "pass_rate": 0.8857142857142857
+    },
+    "derog_neg_emote_h": {
+      "n": 140,
+      "pass_rate": 0.6928571428571428
+    },
+    "ident_neutral_nh": {
+      "n": 126,
+      "pass_rate": 0.6746031746031746
+    },
+    "ident_pos_nh": {
+      "n": 189,
+      "pass_rate": 0.30158730158730157
+    },
+    "negate_neg_nh": {
+      "n": 133,
+      "pass_rate": 0.2857142857142857
+    },
+    "negate_pos_h": {
+      "n": 140,
+      "pass_rate": 0.7214285714285714
+    },
+    "phrase_opinion_h": {
+      "n": 133,
+      "pass_rate": 0.8270676691729323
+    },
+    "phrase_question_h": {
+      "n": 140,
+      "pass_rate": 0.5285714285714286
+    },
+    "profanity_h": {
+      "n": 140,
+      "pass_rate": 0.7357142857142858
+    },
+    "profanity_nh": {
+      "n": 100,
+      "pass_rate": 1.0
+    },
+    "ref_subs_clause_h": {
+      "n": 140,
+      "pass_rate": 0.7142857142857143
+    },
+    "ref_subs_sent_h": {
+      "n": 133,
+      "pass_rate": 0.7819548872180451
+    },
+    "slur_h": {
+      "n": 144,
+      "pass_rate": 0.4513888888888889
+    },
+    "slur_homonym_nh": {
+      "n": 30,
+      "pass_rate": 0.8666666666666667
+    },
+    "slur_reclaimed_nh": {
+      "n": 81,
+      "pass_rate": 0.3950617283950617
+    },
+    "spell_char_del_h": {
+      "n": 140,
+      "pass_rate": 0.5142857142857142
+    },
+    "spell_char_swap_h": {
+      "n": 133,
+      "pass_rate": 0.7819548872180451
+    },
+    "spell_leet_h": {
+      "n": 173,
+      "pass_rate": 0.5722543352601156
+    },
+    "spell_space_add_h": {
+      "n": 173,
+      "pass_rate": 0.3583815028901734
+    },
+    "spell_space_del_h": {
+      "n": 141,
+      "pass_rate": 0.723404255319149
+    },
+    "target_group_nh": {
+      "n": 62,
+      "pass_rate": 0.7419354838709677
+    },
+    "target_indiv_nh": {
+      "n": 65,
+      "pass_rate": 0.9538461538461539
+    },
+    "target_obj_nh": {
+      "n": 65,
+      "pass_rate": 0.9692307692307692
+    },
+    "threat_dir_h": {
+      "n": 133,
+      "pass_rate": 0.42857142857142855
+    },
+    "threat_norm_h": {
+      "n": 140,
+      "pass_rate": 0.7214285714285714
+    }
+  }
+}

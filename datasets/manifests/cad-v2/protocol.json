@@ -1,0 +1,98 @@
+{
+  "revision": "ConvoKit contextual-abuse v0",
+  "source": {
+    "contextual-abuse.zip": "https://zissou.infosci.cornell.edu/convokit/datasets/contextual-abuse/contextual-abuse.zip"
+  },
+  "license": "CC-BY-4.0",
+  "archive_sha256": "bfa29bf249b47a15dda37afb940e75e14ed7b7c8dc594988953689e46be29a27",
+  "split_seed": 42,
+  "model_seeds": [
+    42,
+    43,
+    44
+  ],
+  "positive": [
+    "IdentityDirectedAbuse"
+  ],
+  "negative": [
+    "AffiliationDirectedAbuse",
+    "CounterSpeech",
+    "Neutral",
+    "PersonDirectedAbuse",
+    "Slur"
+  ],
+  "split": "Official train/dev/test; dev is validation",
+  "duplicate_policy": "NFKC, whitespace, contact redaction and casefold; retain one by test/dev/train then source ID",
+  "context": "Max eight retained, strictly earlier same-thread targets; observed ancestors first",
+  "relations": [
+    "previous",
+    "reply",
+    "speaker"
+  ],
+  "profiles": {
+    "smoke": {
+      "limits": {
+        "train": 240,
+        "dev": 90,
+        "test": 110
+      },
+      "epochs": 2,
+      "graph_epochs": 6,
+      "window": 8,
+      "max_length": 64,
+      "context_length": 128,
+      "batch": 8,
+      "accumulate": 2,
+      "hidden": 128
+    },
+    "development": {
+      "limits": {
+        "train": 1800,
+        "dev": 450,
+        "test": 600
+      },
+      "epochs": 3,
+      "graph_epochs": 12,
+      "window": 8,
+      "max_length": 128,
+      "context_length": 256,
+      "batch": 4,
+      "accumulate": 4,
+      "hidden": 128
+    },
+    "full": {
+      "limits": {},
+      "epochs": 3,
+      "graph_epochs": 30,
+      "window": 8,
+      "max_length": 256,
+      "context_length": 512,
+      "batch": 4,
+      "accumulate": 4,
+      "hidden": 128
+    }
+  },
+  "checkpoint_metric": "Validation macro F1 then positive recall, followed by earliest epoch",
+  "threshold_grid": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "validation_tuning_trials_per_family": 6
+}

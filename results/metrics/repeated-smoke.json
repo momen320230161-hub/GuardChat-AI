@@ -1,0 +1,180 @@
+{
+  "profile": "smoke",
+  "seeds": [
+    42,
+    43
+  ],
+  "scope": "Fixed target memberships for every profile. Seed changes optimization and order.",
+  "models": {
+    "tfidf": {
+      "f1_macro": {
+        "mean": 0.5790816326530612,
+        "sample_sd": 0.0,
+        "values": [
+          0.5790816326530612,
+          0.5790816326530612
+        ]
+      },
+      "pr_auc_average_precision": {
+        "mean": 0.17113754497491646,
+        "sample_sd": 0.0,
+        "values": [
+          0.17113754497491646,
+          0.17113754497491646
+        ]
+      },
+      "recall": {
+        "mean": 0.3,
+        "sample_sd": 0.0,
+        "values": [
+          0.3,
+          0.3
+        ]
+      },
+      "false_positive_rate": {
+        "mean": 0.11,
+        "sample_sd": 0.0,
+        "values": [
+          0.11,
+          0.11
+        ]
+      }
+    },
+    "text": {
+      "f1_macro": {
+        "mean": 0.4732477260567148,
+        "sample_sd": 0.00416167714984059,
+        "values": [
+          0.47619047619047616,
+          0.4703049759229534
+        ]
+      },
+      "pr_auc_average_precision": {
+        "mean": 0.13216448662693478,
+        "sample_sd": 0.04686132617951217,
+        "values": [
+          0.09902852511000704,
+          0.16530044814386252
+        ]
+      },
+      "recall": {
+        "mean": 0.15,
+        "sample_sd": 0.21213203435596426,
+        "values": [
+          0.0,
+          0.3
+        ]
+      },
+      "false_positive_rate": {
+        "mean": 0.145,
+        "sample_sd": 0.20506096654409878,
+        "values": [
+          0.0,
+          0.29
+        ]
+      }
+    },
+    "sequence": {
+      "f1_macro": {
+        "mean": 0.47860805860805855,
+        "sample_sd": 0.003418977843099786,
+        "values": [
+          0.47619047619047616,
+          0.481025641025641
+        ]
+      },
+      "pr_auc_average_precision": {
+        "mean": 0.10753449611960363,
+        "sample_sd": 0.017841185593998755,
+        "values": [
+          0.09491887280167936,
+          0.12015011943752789
+        ]
+      },
+      "recall": {
+        "mean": 0.05,
+        "sample_sd": 0.07071067811865475,
+        "values": [
+          0.0,
+          0.1
+        ]
+      },
+      "false_positive_rate": {
+        "mean": 0.07,
+        "sample_sd": 0.09899494936611666,
+        "values": [
+          0.0,
+          0.14
+        ]
+      }
+    },
+    "sage": {
+      "f1_macro": {
+        "mean": 0.45532540752543205,
+        "sample_sd": 0.011439893996399613,
+        "values": [
+          0.4472361809045226,
+          0.4634146341463415
+        ]
+      },
+      "pr_auc_average_precision": {
+        "mean": 0.0967626054479897,
+        "sample_sd": 0.0057892241270645845,
+        "values": [
+          0.09266900580993356,
+          0.10085620508604584
+        ]
+      },
+      "recall": {
+        "mean": 0.0,
+        "sample_sd": 0.0,
+        "values": [
+          0.0,
+          0.0
+        ]
+      },
+      "false_positive_rate": {
+        "mean": 0.08,
+        "sample_sd": 0.04242640687119285,
+        "values": [
+          0.11,
+          0.05
+        ]
+      }
+    },
+    "rgcn": {
+      "f1_macro": {
+        "mean": 0.4526821298611283,
+        "sample_sd": 0.007701734874423372,
+        "values": [
+          0.458128078817734,
+          0.4472361809045226
+        ]
+      },
+      "pr_auc_average_precision": {
+        "mean": 0.09752645333108112,
+        "sample_sd": 0.036539440736416906,
+        "values": [
+          0.07168916700559674,
+          0.12336373965656548
+        ]
+      },
+      "recall": {
+        "mean": 0.0,
+        "sample_sd": 0.0,
+        "values": [
+          0.0,
+          0.0
+        ]
+      },
+      "false_positive_rate": {
+        "mean": 0.09,
+        "sample_sd": 0.028284271247461898,
+        "values": [
+          0.07,
+          0.11
+        ]
+      }
+    }
+  }
+}

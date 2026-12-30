@@ -1,0 +1,87 @@
+{
+  "run": "smoke-42",
+  "clusters": 75,
+  "definition": "Paired percentile bootstrap by conversation, conditional on selected checkpoints and thresholds.",
+  "comparisons": {
+    "text_minus_tfidf": {
+      "macro_f1_delta": -0.10289115646258506,
+      "interval_95": [
+        -0.23415303463474196,
+        0.026567780679223392
+      ],
+      "replicates": 500
+    },
+    "sequence_minus_text": {
+      "macro_f1_delta": 0.0,
+      "interval_95": [
+        0.0,
+        0.0
+      ],
+      "replicates": 500
+    },
+    "sage_minus_sequence": {
+      "macro_f1_delta": -0.028954295285953557,
+      "interval_95": [
+        -0.04846354166666668,
+        -0.013459868384564859
+      ],
+      "replicates": 500
+    },
+    "rgcn_minus_sequence": {
+      "macro_f1_delta": -0.01806239737274218,
+      "interval_95": [
+        -0.03424708630210513,
+        -0.007264731629802987
+      ],
+      "replicates": 500
+    },
+    "sage_minus_text": {
+      "macro_f1_delta": -0.028954295285953557,
+      "interval_95": [
+        -0.04846354166666668,
+        -0.013459868384564859
+      ],
+      "replicates": 500
+    },
+    "rgcn_minus_text": {
+      "macro_f1_delta": -0.01806239737274218,
+      "interval_95": [
+        -0.03424708630210513,
+        -0.007264731629802987
+      ],
+      "replicates": 500
+    },
+    "rgcn_minus_sage": {
+      "macro_f1_delta": 0.010891897913211379,
+      "interval_95": [
+        -0.00905652326146992,
+        0.029007216761046752
+      ],
+      "replicates": 500
+    },
+    "sage_minus_sage_self": {
+      "macro_f1_delta": -0.028954295285953557,
+      "interval_95": [
+        -0.04846354166666668,
+        -0.013459868384564859
+      ],
+      "replicates": 500
+    },
+    "sage_minus_sage_temporal": {
+      "macro_f1_delta": -0.0042265850529242255,
+      "interval_95": [
+        -0.07715770918423882,
+        0.046881156346960204
+      ],
+      "replicates": 500
+    },
+    "sequence_minus_sequence_short": {
+      "macro_f1_delta": 0.005036630036630019,
+      "interval_95": [
+        0.0,
+        0.014915307457226325
+      ],
+      "replicates": 500
+    }
+  }
+}

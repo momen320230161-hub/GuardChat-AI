@@ -1,0 +1,91 @@
+{
+  "dataset": "Civil Comments",
+  "revision": "fd8a8ed",
+  "seed": 42,
+  "selected": "word_and_character",
+  "validation_candidate_ap": {
+    "word": 0.28137436660283005,
+    "word_and_character": 0.28437776585288116
+  },
+  "exclusions": {
+    "validation_within_split_repeat": 656,
+    "test_within_split_repeat": 676,
+    "validation_test_overlap_keys": 682,
+    "training_repeat_or_heldout": 1166
+  },
+  "counts": {
+    "train": {
+      "rows": 119538,
+      "positive": 4227
+    },
+    "validation": {
+      "rows": 95982,
+      "positive": 222
+    },
+    "test": {
+      "rows": 95962,
+      "positive": 217
+    }
+  },
+  "validation": {
+    "n": 95982,
+    "positive_support": 222,
+    "threshold": 0.3353631611059802,
+    "accuracy": 0.9964576691462983,
+    "balanced_accuracy": 0.6948755616518774,
+    "f1_macro": 0.6683727400861539,
+    "f1_micro": 0.9964576691462983,
+    "f1_weighted": 0.9966982308531969,
+    "precision": 0.2979452054794521,
+    "recall": 0.3918918918918919,
+    "f1_per_class": [
+      0.9982240793940976,
+      0.33852140077821014
+    ],
+    "roc_auc": 0.9568825404351722,
+    "pr_auc_average_precision": 0.2843777659803495,
+    "confusion": [
+      [
+        95555,
+        205
+      ],
+      [
+        135,
+        87
+      ]
+    ],
+    "false_positive_rate": 0.002140768588137009,
+    "false_negative_rate": 0.6081081081081081
+  },
+  "test": {
+    "n": 95962,
+    "positive_support": 217,
+    "threshold": 0.3353631611059802,
+    "accuracy": 0.9963110397865822,
+    "balanced_accuracy": 0.6831985787901956,
+    "f1_macro": 0.6547173067693222,
+    "f1_micro": 0.9963110397865822,
+    "f1_weighted": 0.9965973475001161,
+    "precision": 0.26936026936026936,
+    "recall": 0.3686635944700461,
+    "f1_per_class": [
+      0.9981505668460373,
+      0.311284046692607
+    ],
+    "roc_auc": 0.9639096313099336,
+    "pr_auc_average_precision": 0.2571861875845124,
+    "confusion": [
+      [
+        95528,
+        217
+      ],
+      [
+        137,
+        80
+      ]
+    ],
+    "false_positive_rate": 0.002266436889654812,
+    "false_negative_rate": 0.631336405529954
+  },
+  "seconds": 201.4892959999852
+}

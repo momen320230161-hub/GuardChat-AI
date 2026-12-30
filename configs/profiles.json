@@ -1,0 +1,5 @@
+{
+  "smoke": {"limits": {"train": 240, "dev": 90, "test": 110}, "epochs": 2, "graph_epochs": 6, "window": 8, "max_length": 64, "context_length": 128, "batch": 8, "accumulate": 2, "hidden": 128},
+  "development": {"limits": {"train": 1800, "dev": 450, "test": 600}, "epochs": 3, "graph_epochs": 12, "window": 8, "max_length": 128, "context_length": 256, "batch": 4, "accumulate": 4, "hidden": 128},
+  "full": {"limits": {}, "epochs": 3, "graph_epochs": 30, "window": 8, "max_length": 256, "context_length": 512, "batch": 4, "accumulate": 4, "hidden": 128}
+}

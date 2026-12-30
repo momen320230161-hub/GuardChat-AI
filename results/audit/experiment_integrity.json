@@ -1,0 +1,53 @@
+{
+  "development-42": {
+    "verified_models": [
+      "rgcn",
+      "sage",
+      "sage_self",
+      "sequence",
+      "text",
+      "tfidf"
+    ],
+    "test_targets": 600,
+    "metric_file_sha256": "8bf2f569a35aa1e46ed3a1e4a8f46dec38f8be348769c0985e570248217d0fe8"
+  },
+  "full-42": {
+    "verified_models": [
+      "rgcn",
+      "sage",
+      "sage_self",
+      "sequence",
+      "text",
+      "tfidf"
+    ],
+    "test_targets": 5221,
+    "metric_file_sha256": "bcda23f1bf269a141860c8bd83eaf9398e68b65d3d1865ce50e041232d5a3fdb"
+  },
+  "smoke-42": {
+    "verified_models": [
+      "rgcn",
+      "rgcn_structure",
+      "sage",
+      "sage_self",
+      "sage_temporal",
+      "sage_unweighted",
+      "sequence",
+      "sequence_short",
+      "text",
+      "tfidf"
+    ],
+    "test_targets": 110,
+    "metric_file_sha256": "ff03520bf0a315d637049e8988c14b1b294c88ba13ce785bd552d7ff5438a95e"
+  },
+  "smoke-43": {
+    "verified_models": [
+      "rgcn",
+      "sage",
+      "sequence",
+      "text",
+      "tfidf"
+    ],
+    "test_targets": 110,
+    "metric_file_sha256": "36cb3cbe756aba7783e8ae315aabfde26ed3668a5567f9cb26887adf50b53f71"
+  }
+}

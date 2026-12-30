@@ -1,0 +1,28 @@
+{
+  "dataset": "Civil Comments",
+  "revision": "fd8a8ed",
+  "source": "https://huggingface.co/datasets/google/civil_comments",
+  "license": "CC0-1.0",
+  "files": {
+    "train-00000-of-00002.parquet": {
+      "sha256": "c20f01c3aecbdd942886cacb0ee67e995df33bc712a622fde75927ed3d6ccefe",
+      "rows": 902437,
+      "bytes": 193527147
+    },
+    "train-00001-of-00002.parquet": {
+      "sha256": "a76af69d7b24758bc38b196bc422d4767935c1dd7d3c1465554649c546d99ccb",
+      "rows": 902437,
+      "bytes": 186778090
+    },
+    "validation-00000-of-00001.parquet": {
+      "sha256": "2e0eb65474e7e1290df8689fc93eea783160c898c09ae15382c0a9662367bd03",
+      "rows": 97320,
+      "bytes": 20955569
+    },
+    "test-00000-of-00001.parquet": {
+      "sha256": "410f803ff161e7c4ba005db7de5b444cac413f4861bf056b0fd69d670d75aa08",
+      "rows": 97320,
+      "bytes": 20800265
+    }
+  }
+}

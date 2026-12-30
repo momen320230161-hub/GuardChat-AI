@@ -1,0 +1,19 @@
+test_causality_and_graph_shapes (test_guardchat.GuardChatTests.test_causality_and_graph_shapes) ... ok
+test_exported_graph_prefix_and_resume_checkpoint (test_guardchat.GuardChatTests.test_exported_graph_prefix_and_resume_checkpoint) ... ok
+test_hatexplain_probabilities_are_separate (test_guardchat.GuardChatTests.test_hatexplain_probabilities_are_separate) ... ok
+test_inference_and_validation (test_guardchat.GuardChatTests.test_inference_and_validation) ... ok
+test_inventory_checksum (test_guardchat.GuardChatTests.test_inventory_checksum) ... ok
+test_jigsaw_nested_export_excludes_unscored_test_rows (test_guardchat.GuardChatTests.test_jigsaw_nested_export_excludes_unscored_test_rows) ... ok
+test_local_request_boundary (test_guardchat.GuardChatTests.test_local_request_boundary) ... ok
+test_observed_ancestor_precedes_recent_fill (test_guardchat.GuardChatTests.test_observed_ancestor_precedes_recent_fill) ... ok
+test_real_cad_partitions (test_guardchat.GuardChatTests.test_real_cad_partitions) ... ok
+test_redaction_and_tamper (test_guardchat.GuardChatTests.test_redaction_and_tamper) ... ok
+test_research_paper_has_dynamic_page_numbers (test_guardchat.GuardChatTests.test_research_paper_has_dynamic_page_numbers) ... ok
+test_resumed_optimizer_matches_uninterrupted_training (test_guardchat.GuardChatTests.test_resumed_optimizer_matches_uninterrupted_training) ... ok
+test_saved_predictions_match_loaded_artifact (test_guardchat.GuardChatTests.test_saved_predictions_match_loaded_artifact) ... ok
+test_threat_is_independent_of_identity_label_and_uses_the_artifact (test_guardchat.GuardChatTests.test_threat_is_independent_of_identity_label_and_uses_the_artifact) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 8.304s
+
+OK

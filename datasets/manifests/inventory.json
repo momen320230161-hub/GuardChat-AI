@@ -1,0 +1,235 @@
+{
+  "hatecheck": {
+    "license": "CC-BY-4.0",
+    "version": "3490854f969111a32c55c05f0d9788b471337fa9",
+    "sources": {
+      "test_suite_cases.csv": "https://raw.githubusercontent.com/paul-rottger/hatecheck-data/3490854f969111a32c55c05f0d9788b471337fa9/test_suite_cases.csv",
+      "LICENSE": "https://raw.githubusercontent.com/paul-rottger/hatecheck-data/3490854f969111a32c55c05f0d9788b471337fa9/LICENSE"
+    },
+    "files": {
+      "test_suite_cases.csv": {
+        "sha256": "ecf0dc1e93fccc90b6f880e632b19e635c0f0a68b3157915a9e20b6938f121cf",
+        "bytes": 664630
+      },
+      "LICENSE": {
+        "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
+        "bytes": 18656
+      }
+    },
+    "missing": [],
+    "status": "available",
+    "statistics": {
+      "labels": {
+        "hateful": 2563,
+        "non-hateful": 1165
+      },
+      "functionalities": 29
+    }
+  },
+  "cad": {
+    "license": "CC-BY-4.0",
+    "version": "ConvoKit contextual-abuse v0",
+    "sources": {
+      "contextual-abuse.zip": "https://zissou.infosci.cornell.edu/convokit/datasets/contextual-abuse/contextual-abuse.zip"
+    },
+    "files": {
+      "contextual-abuse.zip": {
+        "sha256": "bfa29bf249b47a15dda37afb940e75e14ed7b7c8dc594988953689e46be29a27",
+        "bytes": 4334846
+      }
+    },
+    "missing": [],
+    "status": "available",
+    "statistics": {
+      "raw_rows": 26550,
+      "official_rows": {
+        "exclude_empty": 2211,
+        "test": 5307,
+        "exclude_lang": 353,
+        "train": 13584,
+        "dev": 4526,
+        "exclude_bot": 568,
+        "exclude_image": 1
+      },
+      "fields": [
+        "conversation_id",
+        "id",
+        "meta",
+        "reply-to",
+        "speaker",
+        "text",
+        "timestamp",
+        "vectors"
+      ],
+      "metadata_presence": {
+        "id": 26550,
+        "info_id": 26550,
+        "info_subreddit": 26550,
+        "info_subreddit_id": 26550,
+        "info_thread.id": 26550,
+        "info_order": 26550,
+        "info_image.saved": 26550,
+        "annotation_Primary": 26550,
+        "meta_author": 26550,
+        "meta_created_utc": 26550,
+        "meta_date": 26550,
+        "meta_day": 26550,
+        "meta_permalink": 2789,
+        "split": 26550,
+        "subreddit_seen": 26550,
+        "entry_type": 26550,
+        "meta_text": 25417,
+        "annotation_Secondary": 4488,
+        "annotation_Context": 4615,
+        "annotation_Target": 3454,
+        "annotation_Target_top.level.category": 3454,
+        "annotation_highlighted": 4615,
+        "info_id.parent": 23762,
+        "info_id.link": 23762
+      },
+      "eligible_categories": {
+        "train": {
+          "Neutral": 10726,
+          "IdentityDirectedAbuse": 1223,
+          "PersonDirectedAbuse": 523,
+          "AffiliationDirectedAbuse": 632,
+          "CounterSpeech": 101,
+          "Slur": 68
+        },
+        "dev": {
+          "Neutral": 3537,
+          "IdentityDirectedAbuse": 377,
+          "AffiliationDirectedAbuse": 224,
+          "Slur": 31,
+          "CounterSpeech": 36,
+          "PersonDirectedAbuse": 176
+        },
+        "test": {
+          "Neutral": 4243,
+          "AffiliationDirectedAbuse": 217,
+          "IdentityDirectedAbuse": 480,
+          "PersonDirectedAbuse": 199,
+          "Slur": 18,
+          "CounterSpeech": 64
+        }
+      },
+      "eligible_threads": 1388,
+      "cross_split_threads": 0,
+      "duplicate_text_keys_removed": 100,
+      "removed_by_split": {
+        "test": 86,
+        "dev": 145,
+        "train": 311,
+        "exclude_empty": 2211,
+        "exclude_lang": 353,
+        "exclude_image": 1,
+        "exclude_bot": 568
+      },
+      "absent_parent_references": 9700,
+      "equal_timestamp_parent_references": 44,
+      "nonpositive_timestamps": 0,
+      "missing_speaker_rows": 1832,
+      "explicit_threatening_annotations_by_split": {
+        "test": 7,
+        "exclude_empty": 4,
+        "train": 32,
+        "exclude_bot": 3,
+        "dev": 8
+      }
+    }
+  },
+  "hatexplain": {
+    "license": "Repository license applies to code. Separate data redistribution terms unverified.",
+    "version": "01d742279dac941981f53806154481c0e15ee686",
+    "sources": {
+      "dataset.json": "https://raw.githubusercontent.com/hate-alert/HateXplain/01d742279dac941981f53806154481c0e15ee686/Data/dataset.json",
+      "post_id_divisions.json": "https://raw.githubusercontent.com/hate-alert/HateXplain/01d742279dac941981f53806154481c0e15ee686/Data/post_id_divisions.json"
+    },
+    "files": {
+      "dataset.json": {
+        "sha256": "63bb3340fee0ec469b09690d04cb68f7c187787dd8b83807f071892c084967fb",
+        "bytes": 12256170
+      },
+      "post_id_divisions.json": {
+        "sha256": "c2fb0d89862e7897b11ea3e9380753f15a793482b4b70ad0532dfb1212212835",
+        "bytes": 591921
+      }
+    },
+    "missing": [],
+    "status": "available",
+    "statistics": {
+      "rows": 20148,
+      "majority_labels": {
+        "normal": 7814,
+        "hatespeech": 5935,
+        "offensive": 5480
+      },
+      "no_majority": 919,
+      "rows_with_aligned_masks": 11414,
+      "official_splits": {
+        "test": 1924,
+        "train": 15383,
+        "val": 1922
+      },
+      "fields": [
+        "annotators",
+        "post_id",
+        "post_tokens",
+        "rationales"
+      ],
+      "context": "No aligned reply IDs or conversation timestamps in the public JSON."
+    }
+  },
+  "conversational_hate": {
+    "license": "No separate data license verified. Local research copy only.",
+    "version": "75af629fba2d13e06c207c3bfffb4db6304ff835",
+    "sources": {
+      "source.zip": "https://codeload.github.com/jing-qian/A-Benchmark-Dataset-for-Learning-to-Intervene-in-Online-Hate-Speech/zip/75af629fba2d13e06c207c3bfffb4db6304ff835"
+    },
+    "files": {
+      "source.zip": {
+        "sha256": "7d086673ad4658db70414ba557f0c9ed3bef53c6081fbe1cd5e06f374847ba9e",
+        "bytes": 6421459
+      }
+    },
+    "missing": [],
+    "status": "available",
+    "statistics": {
+      "platforms": {
+        "gab": {
+          "rows": 11825,
+          "fields": [
+            "id",
+            "text",
+            "hate_speech_idx",
+            "response"
+          ]
+        },
+        "reddit": {
+          "rows": 5020,
+          "fields": [
+            "id",
+            "text",
+            "hate_speech_idx",
+            "response"
+          ]
+        }
+      },
+      "archive_revision": "75af629fba2d13e06c207c3bfffb4db6304ff835",
+      "suitability": "Ordered intervention examples. No per-turn reply IDs, speakers or timestamps in the CSV schema."
+    }
+  },
+  "jigsaw": {
+    "license": "Kaggle competition terms",
+    "version": "Official competition export",
+    "sources": {
+      "jigsaw-toxic-comment-classification-challenge.zip": "https://www.kaggle.com/competitions/jigsaw-toxic-comment-classification-challenge/data"
+    },
+    "files": {},
+    "missing": [
+      "jigsaw-toxic-comment-classification-challenge.zip"
+    ],
+    "status": "incomplete",
+    "next_action": "Accept the competition rules in Kaggle, configure the official Kaggle CLI, and run with --jigsaw."
+  }
+}

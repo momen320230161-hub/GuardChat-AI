@@ -1,0 +1,58 @@
+2026-12-30 04:05:03,880 Profile full seed 42 device cuda
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at C:\Users\moman\Downloads\ThreatGraphX-master\ThreatGraphX-master\GuardChat-v2\GuardChat\models\encoder and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+You're using a DistilBertTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+2026-12-30 04:19:09,744 text epoch 1/3 validation macro F1 0.6775
+2026-12-30 04:26:07,762 text epoch 2/3 validation macro F1 0.6798
+2026-12-30 04:31:39,437 text epoch 3/3 validation macro F1 0.6785
+You're using a DistilBertTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+2026-12-30 04:32:15,089 text test macro F1 0.6800 average precision 0.4064
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at C:\Users\moman\Downloads\ThreatGraphX-master\ThreatGraphX-master\GuardChat-v2\GuardChat\models\encoder and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+2026-12-30 04:37:50,312 sequence epoch 1/3 validation macro F1 0.6132
+2026-12-30 04:43:24,675 sequence epoch 2/3 validation macro F1 0.6237
+2026-12-30 04:49:21,903 sequence epoch 3/3 validation macro F1 0.6305
+You're using a DistilBertTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+2026-12-30 04:51:59,334 sequence test macro F1 0.6195 average precision 0.2848
+2026-12-30 04:54:40,433 sage epoch 1/30 validation macro F1 0.6846
+2026-12-30 04:54:48,165 sage epoch 2/30 validation macro F1 0.6842
+2026-12-30 04:54:56,328 sage epoch 3/30 validation macro F1 0.6872
+2026-12-30 04:55:04,974 sage epoch 4/30 validation macro F1 0.6892
+2026-12-30 04:55:13,364 sage epoch 5/30 validation macro F1 0.6889
+2026-12-30 04:55:22,856 sage epoch 6/30 validation macro F1 0.6970
+2026-12-30 04:55:30,386 sage epoch 7/30 validation macro F1 0.6949
+2026-12-30 04:55:38,936 sage epoch 8/30 validation macro F1 0.6926
+2026-12-30 04:55:46,865 sage epoch 9/30 validation macro F1 0.6909
+2026-12-30 04:55:54,835 sage epoch 10/30 validation macro F1 0.6824
+2026-12-30 04:56:02,590 sage epoch 11/30 validation macro F1 0.6963
+2026-12-30 04:56:10,044 sage test macro F1 0.6815 average precision 0.3877
+2026-12-30 04:56:25,291 rgcn epoch 1/30 validation macro F1 0.6881
+2026-12-30 04:56:40,095 rgcn epoch 2/30 validation macro F1 0.6837
+2026-12-30 04:56:54,755 rgcn epoch 3/30 validation macro F1 0.6906
+2026-12-30 04:57:09,712 rgcn epoch 4/30 validation macro F1 0.6893
+2026-12-30 04:57:25,167 rgcn epoch 5/30 validation macro F1 0.6877
+2026-12-30 04:57:40,281 rgcn epoch 6/30 validation macro F1 0.6929
+2026-12-30 04:57:54,971 rgcn epoch 7/30 validation macro F1 0.6912
+2026-12-30 04:58:09,386 rgcn epoch 8/30 validation macro F1 0.6960
+2026-12-30 04:58:23,711 rgcn epoch 9/30 validation macro F1 0.6907
+2026-12-30 04:58:38,324 rgcn epoch 10/30 validation macro F1 0.6851
+2026-12-30 04:58:53,051 rgcn epoch 11/30 validation macro F1 0.6969
+2026-12-30 04:59:08,321 rgcn epoch 12/30 validation macro F1 0.6900
+2026-12-30 04:59:15,154 rgcn epoch 13/30 validation macro F1 0.6906
+2026-12-30 04:59:20,042 rgcn epoch 14/30 validation macro F1 0.6940
+2026-12-30 04:59:24,775 rgcn epoch 15/30 validation macro F1 0.6775
+2026-12-30 04:59:29,619 rgcn epoch 16/30 validation macro F1 0.6838
+2026-12-30 04:59:33,127 rgcn test macro F1 0.6716 average precision 0.3539
+2026-12-30 04:59:35,733 sage epoch 1/30 validation macro F1 0.6808
+2026-12-30 04:59:38,121 sage epoch 2/30 validation macro F1 0.6836
+2026-12-30 04:59:40,431 sage epoch 3/30 validation macro F1 0.6814
+2026-12-30 04:59:42,982 sage epoch 4/30 validation macro F1 0.6858
+2026-12-30 04:59:45,497 sage epoch 5/30 validation macro F1 0.6855
+2026-12-30 04:59:48,056 sage epoch 6/30 validation macro F1 0.6864
+2026-12-30 04:59:50,647 sage epoch 7/30 validation macro F1 0.6908
+2026-12-30 04:59:53,124 sage epoch 8/30 validation macro F1 0.6857
+2026-12-30 04:59:55,480 sage epoch 9/30 validation macro F1 0.6850
+2026-12-30 04:59:57,899 sage epoch 10/30 validation macro F1 0.6825
+2026-12-30 05:00:00,267 sage epoch 11/30 validation macro F1 0.6894
+2026-12-30 05:00:02,833 sage epoch 12/30 validation macro F1 0.6882
+2026-12-30 05:00:05,553 sage_self test macro F1 0.6808 average precision 0.3916
